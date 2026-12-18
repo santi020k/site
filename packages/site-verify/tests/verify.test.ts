@@ -183,6 +183,31 @@ describe("auditBuiltSite", () => {
     }
   });
 
+  it("reports _headers lines Cloudflare would skip", async () => {
+    await withDist(
+      {
+        _headers: "/*\n  X-Frame-Options: DENY\n  Content-Security-Policy default-src 'self'\n",
+        "index.html": page({}),
+      },
+      async (dir) => {
+        const result = await auditBuiltSite({
+          checkLinks: false,
+          checkSitemapCoverage: false,
+          distDir: dir,
+          requiredRoutes: ["/"],
+          siteUrl: SITE,
+        });
+        assert.deepEqual(result.findings, [
+          {
+            code: "invalid-headers-file",
+            message: "Line 3: Expected `Name: value` or `! Name`",
+            route: "/_headers",
+          },
+        ]);
+      },
+    );
+  });
+
   it("resolves canonical expectations under a siteUrl base path", async () => {
     await withDist({ "guide/index.html": page({ canonical: `${SITE}/docs/guide/` }) }, async (dir) => {
       const result = await auditBuiltSite({

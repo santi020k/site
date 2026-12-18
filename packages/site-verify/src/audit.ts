@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { parseHeadersFile } from "./headers.js";
 
 export interface BuiltSiteAuditOptions {
   /**
@@ -481,6 +482,11 @@ export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<Bu
   }
   if (options.requireLlmsTxt && !(await fileExists(path.join(distDir, "llms.txt")))) {
     findings.push({ code: "missing-llms-txt", message: "Missing llms.txt in dist output", route: "/llms.txt" });
+  }
+  // Cloudflare skips invalid _headers lines without failing the deploy, so a typo silently drops a security header.
+  const headersSource = await readFile(path.join(distDir, "_headers"), "utf8").catch(() => undefined);
+  for (const { line, message } of headersSource === undefined ? [] : parseHeadersFile(headersSource).problems) {
+    findings.push({ code: "invalid-headers-file", message: `Line ${line}: ${message}`, route: "/_headers" });
   }
 
   for (const route of options.requiredRoutes) {
