@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/site-verify",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Built-site artifact auditor, safe static preview server, and Playwright + axe-core contract suite for Astro websites.",
   "homepage": "https://site.santi020k.com",
   "bugs": {

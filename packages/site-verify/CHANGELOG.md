@@ -1,5 +1,17 @@
 # @santi020k/site-verify
 
+## 0.3.0
+
+### Minor Changes
+
+- `auditBuiltSite` checks more of what a broken deploy looks like: ([9276469](https://github.com/santi020k/site/commit/9276469ef13cd1a174859e700d6f02369d6e0c84))
+
+  - Internal links and their `#fragment` targets must exist in the build (`broken-link`, `broken-fragment`, `invalid-link`), and so must internal images, icons, manifests, and stylesheets (`missing-asset`). External URLs are never fetched.
+  - Every `<img>` needs an `alt` attribute (`missing-image-alt`).
+  - The sitemap must list every audited indexable route and no `noindex` route (`missing-from-sitemap`, `noindex-in-sitemap`).
+
+  The link and sitemap checks are on by default; turn them off with `checkLinks: false` or `checkSitemapCoverage: false`.
+
 ## 0.2.0
 
 ### Minor Changes
