@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import type { AstroIntegration } from "astro";
+import { markdownToHtml } from "satteri";
 import {
   buildLocaleAlternates,
   normalizePathname,
@@ -9,6 +10,7 @@ import {
   renderRobotsTxt,
   resolveManifestOgImage,
   santiSite,
+  scrollableTables,
 } from "../src/index.js";
 
 type Command = "build" | "dev" | "preview" | "sync";
@@ -211,5 +213,46 @@ describe("package contract", () => {
         assert.ok(existsSync(onDisk), `${file} import ${specifier} resolves`);
       }
     }
+  });
+});
+
+describe("scrollableTables", () => {
+  const markdown = [
+    "Intro without a heading.",
+    "",
+    "| a |",
+    "| - |",
+    "| 1 |",
+    "",
+    "## Rate-limit `stores`",
+    "",
+    "| b |",
+    "| - |",
+    "| 2 |",
+    "",
+    "| c |",
+    "| - |",
+    "| 3 |",
+    "",
+  ].join("\n");
+
+  it("wraps each table in a focusable region named after its heading, with unique names", async () => {
+    const { html } = await markdownToHtml(markdown, { features: { gfm: true }, hastPlugins: [scrollableTables()] });
+    const regions = Array.from(html.matchAll(/<div ([^>]*)><table>/gu), (match) => match[1]);
+    assert.deepEqual(regions, [
+      'aria-label="Table 1" class="table-scroll" role="region" tabindex="0"',
+      'aria-label="Rate-limit stores (table)" class="table-scroll" role="region" tabindex="0"',
+      'aria-label="Rate-limit stores (table 2)" class="table-scroll" role="region" tabindex="0"',
+    ]);
+    assert.equal(html.match(/<\/table><\/div>/gu)?.length, 3);
+  });
+
+  it("accepts a custom label", async () => {
+    const plugin = scrollableTables({ label: ({ heading, index }) => `${heading ?? "Data"} ${index}` });
+    const { html } = await markdownToHtml(markdown, { features: { gfm: true }, hastPlugins: [plugin] });
+    assert.deepEqual(
+      Array.from(html.matchAll(/aria-label="([^"]*)"/gu), (match) => match[1]),
+      ["Data 1", "Rate-limit stores 2", "Rate-limit stores 3"],
+    );
   });
 });

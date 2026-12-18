@@ -55,6 +55,7 @@
     "@types/node": "catalog:",
     "astro": "catalog:",
     "publint": "catalog:",
+    "satteri": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {

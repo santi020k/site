@@ -114,3 +114,35 @@ renderLlmsTxt({ name, summary, siteUrl, sections: [{ title: "Docs", links: [{ ti
 renderRobotsTxt("https://site.santi020k.com", ["/admin/"]);
 // Allow all, Disallow /admin/, Sitemap: https://site.santi020k.com/sitemap-index.xml
 ```
+
+## Markdown tables: `scrollableTables(options?)`
+
+A [Sätteri](https://docs.astro.build/en/reference/configuration-reference/#markdownprocessor) hast plugin, Astro 7's
+default Markdown processor, that wraps every table in a labelled, keyboard-focusable scroll region. Wide tables then
+scroll sideways on phones instead of overflowing the page, and keyboard users can still reach them, which axe-core's
+`scrollable-region-focusable` rule requires.
+
+```js
+// astro.config.mjs
+import { satteri } from "@astrojs/markdown-satteri";
+import { scrollableTables } from "@santi020k/site-astro";
+
+export default defineConfig({
+  // A factory, so every document starts a fresh count.
+  markdown: { processor: satteri({ hastPlugins: [() => scrollableTables()] }) },
+});
+```
+
+```css
+.table-scroll {
+  overflow-x: auto;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid currentColor;
+}
+```
+
+Each table becomes `<div class="table-scroll" role="region" tabindex="0" aria-label="…">`. The label is the text of
+the nearest heading above it plus `(table)`, then `(table 2)` for a second table under the same heading, or
+`Table <n>` when no heading precedes it, so names stay unique on the page. Pass `label` to name regions yourself; it
+receives `{ heading, index, indexUnderHeading }` and must return unique names.
