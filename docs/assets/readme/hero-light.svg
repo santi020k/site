@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="readme-title readme-description">
   <title id="readme-title">Site by santi020k — One Astro shell. Every product site.</title>
-  <desc id="readme-description">Astro · Lumen UI · OG · Observatory. The Site architectural grid repeats in fine outlines around a saffron layout block.</desc>
+  <desc id="readme-description">Astro · Lumen UI · OG · Observatory. The Site layout grid sits inside fine concentric frames around its saffron block.</desc>
   <rect x="1" y="1" width="1198" height="358" rx="22" fill="#f5f5fa" stroke="#363396" stroke-opacity=".24"/>
   <path d="M778 25V335" stroke="#363396" stroke-opacity=".16"/>
   <svg x="48" y="86" width="280" height="72" viewBox="0 0 140 36" aria-hidden="true">
@@ -19,14 +19,17 @@
     <text x="50" y="320" font-family="ui-monospace,monospace" font-size="13" letter-spacing="1" fill="#363396">santi020k / site</text>
   </g>
   <g transform="translate(989 180)" fill="none" stroke="#363396" aria-hidden="true">
-    <use xlink:href="#grid" transform="scale(4.2) translate(-28 -28)" stroke-opacity="0.95" stroke-width="0.36"/>
-    <use xlink:href="#grid" transform="scale(4.8) translate(-28 -28)" stroke-opacity="0.82" stroke-width="0.31"/>
-    <use xlink:href="#grid" transform="scale(5.4) translate(-28 -28)" stroke-opacity="0.69" stroke-width="0.28"/>
-    <use xlink:href="#grid" transform="scale(6.0) translate(-28 -28)" stroke-opacity="0.56" stroke-width="0.25"/>
-    <use xlink:href="#grid" transform="scale(6.6) translate(-28 -28)" stroke-opacity="0.44" stroke-width="0.23"/>
-    <use xlink:href="#grid" transform="scale(7.2) translate(-28 -28)" stroke-opacity="0.32" stroke-width="0.21"/>
-    <use xlink:href="#grid" transform="scale(7.8) translate(-28 -28)" stroke-opacity="0.21" stroke-width="0.19"/>
-    <use xlink:href="#grid" transform="scale(8.4) translate(-28 -28)" stroke-opacity="0.12" stroke-width="0.18"/>
-    <rect x="-8" y="46" width="84" height="26" rx="8" fill="#b86c08" stroke="none"/>
+    <rect x="-89.1" y="-84.2" width="178.2" height="168.3" rx="14.9" stroke-opacity="0.62"/>
+    <rect x="-98.1" y="-92.7" width="196.2" height="185.3" rx="16.4" stroke-opacity="0.52"/>
+    <rect x="-107.1" y="-101.2" width="214.2" height="202.3" rx="17.9" stroke-opacity="0.43"/>
+    <rect x="-116.1" y="-109.7" width="232.2" height="219.3" rx="19.4" stroke-opacity="0.35"/>
+    <rect x="-125.1" y="-118.2" width="250.2" height="236.3" rx="20.9" stroke-opacity="0.27"/>
+    <rect x="-134.1" y="-126.7" width="268.2" height="253.3" rx="22.4" stroke-opacity="0.2"/>
+    <rect x="-143.1" y="-135.2" width="286.2" height="270.3" rx="23.9" stroke-opacity="0.14"/>
+    <rect x="-152.1" y="-143.6" width="304.2" height="287.3" rx="25.3" stroke-opacity="0.09"/>
+    <g transform="scale(4.2) translate(-28 -28)">
+      <use xlink:href="#grid" stroke-opacity="0.95" stroke-width="0.36"/>
+      <path fill="#b86c08" stroke="none" d="M26 39H46V42A3 3 0 0 1 43 45H26Z"/>
+    </g>
   </g>
 </svg>

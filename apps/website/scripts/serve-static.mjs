@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { createStaticPreviewServer } from "@santi020k/site-verify";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
-const port = Number.parseInt(process.env.PORT ?? "4398", 10);
+const port = Number.parseInt(process.env.PORT ?? "4392", 10);
 const server = createStaticPreviewServer(root);
 
 server.listen(port, "127.0.0.1", () => {
