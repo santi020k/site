@@ -12,10 +12,15 @@ export function normalizePathname(pathname: string): string {
   return pathname.replace(/\/+$/u, "") || "/";
 }
 
+function withTrailingSlash(siteUrl: string | URL): string {
+  const href = String(siteUrl);
+  return href.endsWith("/") ? href : `${href}/`;
+}
+
 export function resolveManifestOgImage(
   manifest: OgRouteManifestLike,
   pathname: string,
-  siteUrl: string,
+  siteUrl: string | URL,
 ): string | undefined {
   const normalized = normalizePathname(pathname);
   const route = Object.values(manifest.routes).find((entry) => normalizePathname(entry.pathname) === normalized);
@@ -55,8 +60,12 @@ export function buildLocaleAlternates(input: {
 }
 
 export interface LlmsTxtSection {
-  links: readonly { description: string; href: string; title: string }[];
+  links: readonly { description?: string; href: string; title: string }[];
   title: string;
+}
+
+function singleLine(value: string): string {
+  return value.replace(/\s+/gu, " ").trim();
 }
 
 export function renderLlmsTxt(input: {
@@ -65,24 +74,25 @@ export function renderLlmsTxt(input: {
   siteUrl: string;
   summary: string;
 }): string {
-  const lines = [`# ${input.name}`, "", `> ${input.summary}`, ""];
+  const lines = [`# ${singleLine(input.name)}`, "", `> ${singleLine(input.summary)}`, ""];
   for (const section of input.sections) {
-    lines.push(`## ${section.title}`, "");
+    lines.push(`## ${singleLine(section.title)}`, "");
     for (const link of section.links) {
-      const absolute = new URL(link.href, input.siteUrl).href;
-      lines.push(`- [${link.title}](${absolute}): ${link.description}`);
+      const absolute = new URL(link.href, withTrailingSlash(input.siteUrl)).href;
+      const description = singleLine(link.description ?? "");
+      lines.push(`- [${singleLine(link.title)}](${absolute})${description ? `: ${description}` : ""}`);
     }
     lines.push("");
   }
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
+/** Robots policy pointing at `@astrojs/sitemap`'s `sitemap-index.xml` (resolved under any `siteUrl` base path). */
 export function renderRobotsTxt(siteUrl: string, disallow: readonly string[] = []): string {
-  const origin = siteUrl.replace(/\/+$/u, "");
   const lines = ["User-agent: *", "Allow: /"];
   for (const path of disallow) {
-    lines.push(`Disallow: ${path}`);
+    lines.push(`Disallow: ${singleLine(path)}`);
   }
-  lines.push("", `Sitemap: ${origin}/sitemap-index.xml`, "");
+  lines.push("", `Sitemap: ${new URL("sitemap-index.xml", withTrailingSlash(siteUrl)).href}`, "");
   return lines.join("\n");
 }

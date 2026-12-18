@@ -1,14 +1,116 @@
 # `@santi020k/site-astro`
 
 Shared Astro integration, metadata/i18n/`llms.txt` helpers, and reusable document/legal shells built on
-`@santi020k/lumen-astro` and `@santi020k/og`:
-
-- `santiSite(options)`: Astro integration that wires Lumen Rolldown phone-control chunk splitting and optional Observatory feedback dev middleware/proxy.
-- `resolveManifestOgImage`, `buildLocaleAlternates`, `renderLlmsTxt`, `renderRobotsTxt`: Deterministic metadata and SEO helpers.
-- `@santi020k/site-astro/components/SiteDocument.astro` & `LegalShell.astro`: Reusable accessible document and legal-page shells.
+`@santi020k/lumen-astro` and `@santi020k/og`.
 
 ## Install
 
 ```sh
 pnpm add @santi020k/site-astro @santi020k/lumen-astro @santi020k/og astro
+```
+
+## `santiSite(options)`
+
+```js
+// astro.config.mjs
+import { santiSite } from "@santi020k/site-astro";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [
+    santiSite({
+      // Default: true.
+      lumenPhoneChunking: true,
+      observatory: {
+        projectSlug: "coolstead",
+        // Either serve an in-memory mock of the Observatory feedback routes...
+        localMock: true,
+        locales: ["en", "es"],
+        // ...or proxy `/api/feedback` to a running Observatory API instead.
+        // apiOrigin: process.env.OBSERVATORY_API_ORIGIN ?? "http://127.0.0.1:8787",
+      },
+    }),
+  ],
+  site: "https://coolstead.santi020k.com",
+});
+```
+
+- `lumenPhoneChunking` adds Rolldown `output.codeSplitting` groups that move Lumen's phone flag artwork
+  (`phone-flags.generated.js`) into a `lumen-phone-flags` chunk and libphonenumber's number-plan metadata into a
+  `lumen-phone-metadata` chunk. Both are only reachable from Lumen's lazily loaded phone input, so they never join
+  startup JavaScript and stay cacheable across deploys. It relies on Vite 8's Rolldown `codeSplitting`, which is why
+  the package's `astro` peer range starts at Astro 7.
+- `observatory` only changes `astro dev`. `astro build`, `astro preview`, and `astro sync` get no feedback plugin and
+  no proxy.
+  - `localMock: true` installs `createLocalFeedbackVitePlugin` from `@santi020k/site-feedback`, which mirrors
+    `/api/feedback/projects/<projectSlug>/*` in memory (optional `seedItems`, `locales`).
+  - Otherwise `apiOrigin` proxies `/api/feedback` (and nothing else under `/api`) to that origin.
+  - `projectSlug` must match `^[a-z0-9-]{2,64}$`; an invalid slug throws when the config loads.
+
+## Components
+
+```astro
+---
+import SiteDocument from "@santi020k/site-astro/components/SiteDocument.astro";
+import LegalShell from "@santi020k/site-astro/components/LegalShell.astro";
+import routeManifest from "../../public/og/manifest.json";
+import { site } from "../lib/seo"; // a @santi020k/og SiteMetadataOptions object, e.g. defineSite(...).options
+---
+
+<SiteDocument
+  page={{ description: "How we handle your data.", pathname: "/privacy/", title: "Privacy" }}
+  routeManifest={routeManifest}
+  site={site}
+  siteName="Coolstead"
+  themeStorageKey="coolstead-theme"
+>
+  <SiteHeader slot="header" />
+  <LegalShell effectiveDate="2026-12-18" summary="What we collect and why." title="Privacy policy">
+    <p>…</p>
+  </LegalShell>
+  <SiteFooter slot="footer" />
+</SiteDocument>
+```
+
+`SiteDocument.astro` renders the full `<html>` document: Lumen styles and runtime, `@santi020k/og` `MetadataHead`, a
+no-flash theme script keyed by `themeStorageKey`, skip link, `<main id="main-content">`, back-to-top, and these head
+links, so ship the files in `public/`: `/favicon.svg`, `/apple-touch-icon.png`, `/mask-icon.svg`
+(see `@santi020k/site-brand`), and `/site.webmanifest`.
+
+| Prop                                                 | Default                         | Notes                                                                                            |
+| ---------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `page`                                               | required                        | `PageMetadata` from `@santi020k/og/metadata`.                                                    |
+| `site`                                               | required                        | `SiteMetadataOptions` from `@santi020k/og/metadata`.                                             |
+| `siteName`                                           | required                        | `application-name`.                                                                              |
+| `themeStorageKey`                                    | required                        | `localStorage` key holding `"light"` or `"dark"`.                                                |
+| `routeManifest`                                      | none                            | `@santi020k/og` route manifest; its primary image replaces the page (or site default) image URL. |
+| `alternates`                                         | `[]`                            | `LocaleAlternate[]`, e.g. from `buildLocaleAlternates`.                                          |
+| `structuredData`                                     | none                            | Extra JSON-LD document.                                                                          |
+| `lang`                                               | `"en"`                          | `<html lang>`.                                                                                   |
+| `maskIconColor`, `themeColorLight`, `themeColorDark` | `#1b1a4b`, `#f5f5fa`, `#0e0e20` | Browser chrome colors.                                                                           |
+
+Slots: `head`, `header`, default (inside `<main>`), `footer`.
+
+`LegalShell.astro` props: `title`, `summary`, `effectiveDate` (required), plus `eyebrow` (`"Legal"`), `contactEmail`,
+`contactHref`, and `contactLabel` (`"Contact support"`). External contact links open with `rel="noopener noreferrer"`.
+
+`SiteDocument.astro` imports `@santi020k/site-astro/styles/shell.css`, which also styles `LegalShell`. Import that
+stylesheet yourself when using `LegalShell` inside a different layout.
+
+## Metadata helpers
+
+```ts
+import { buildLocaleAlternates, renderLlmsTxt, renderRobotsTxt, resolveManifestOgImage } from "@santi020k/site-astro";
+
+resolveManifestOgImage(manifest, "/quickstart/", "https://site.santi020k.com");
+// "https://site.santi020k.com/og/quickstart.webp?v=…" (primary image; trailing slashes ignored)
+
+buildLocaleAlternates({ defaultLocale: "en", locales: ["en", "es"], pathname: "/privacy/", siteUrl });
+// en -> /privacy/, es -> /es/privacy/, x-default -> /privacy/
+
+renderLlmsTxt({ name, summary, siteUrl, sections: [{ title: "Docs", links: [{ title, href, description }] }] });
+// llms.txt format (https://llmstxt.org/) with absolute links; `description` is optional
+
+renderRobotsTxt("https://site.santi020k.com", ["/admin/"]);
+// Allow all, Disallow /admin/, Sitemap: https://site.santi020k.com/sitemap-index.xml
 ```

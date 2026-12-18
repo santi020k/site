@@ -1,38 +1,51 @@
-import { createLocalFeedbackVitePlugin, type PublicFeedbackItem } from "@santi020k/site-feedback";
+import { createLocalFeedbackVitePlugin, type LocalFeedbackSeedItem } from "@santi020k/site-feedback";
 import type { AstroIntegration } from "astro";
 
 export interface SantiSiteIntegrationOptions {
-  /** Split Lumen's optional lazy phone-control artwork and libphonenumber metadata out of startup bundles. */
+  /**
+   * Split Lumen's lazily loaded phone-control flag artwork (`lumen-phone-flags`) and libphonenumber
+   * number-plan metadata (`lumen-phone-metadata`) into their own cacheable chunks. Requires Astro 7 (Vite 8/Rolldown).
+   */
   lumenPhoneChunking?: boolean;
-  /** Configure local Observatory feedback mocking or dev API proxying for a product slug. */
+  /**
+   * Local Observatory feedback wiring for `astro dev` only; builds and previews are never affected.
+   * `localMock` serves an in-memory copy of the `/api/feedback/projects/:slug/*` routes, otherwise
+   * `apiOrigin` proxies `/api/feedback` to a running Observatory API (e.g. `http://127.0.0.1:8787`).
+   */
   observatory?: {
     apiOrigin?: string;
     localMock?: boolean;
+    /** Locales accepted by the local mock. Defaults to `["en"]`. */
+    locales?: readonly string[];
     projectSlug: string;
-    seedItems?: readonly PublicFeedbackItem[];
+    seedItems?: readonly LocalFeedbackSeedItem[];
   };
 }
 
+// Same patterns as quality/cult-archive (`lumen-phone-flags`) and between-contractions (`phone-metadata`):
+// both modules are only reachable from Lumen's lazily imported phone-input chunk, so neither joins startup JS.
+const LUMEN_PHONE_CHUNK_GROUPS = [
+  { name: "lumen-phone-flags", test: /phone-flags\.generated\.js$/u },
+  { name: "lumen-phone-metadata", test: /libphonenumber-js[/\\]metadata\./u },
+] as const;
+
 export function santiSite(options: SantiSiteIntegrationOptions = {}): AstroIntegration {
   const enablePhoneChunking = options.lumenPhoneChunking ?? true;
+  const observatory = options.observatory;
+  const mockPlugin = observatory?.localMock
+    ? createLocalFeedbackVitePlugin({
+        projectSlug: observatory.projectSlug,
+        ...(observatory.locales ? { locales: observatory.locales } : {}),
+        ...(observatory.seedItems ? { seedItems: observatory.seedItems } : {}),
+      })
+    : undefined;
 
   return {
     hooks: {
-      "astro:config:setup": ({ updateConfig }) => {
-        const plugins: unknown[] = [];
-        if (options.observatory?.localMock) {
-          plugins.push(
-            createLocalFeedbackVitePlugin({
-              projectSlug: options.observatory.projectSlug,
-              ...(options.observatory.seedItems ? { seedItems: options.observatory.seedItems } : {}),
-            }),
-          );
-        }
-
-        const proxy =
-          options.observatory?.apiOrigin && !options.observatory.localMock
-            ? { "/api": options.observatory.apiOrigin }
-            : undefined;
+      "astro:config:setup": ({ command, updateConfig }) => {
+        const isDev = command === "dev";
+        const plugins = isDev && mockPlugin ? [mockPlugin] : [];
+        const proxyTarget = isDev && !mockPlugin ? observatory?.apiOrigin : undefined;
 
         updateConfig({
           vite: {
@@ -42,10 +55,7 @@ export function santiSite(options: SantiSiteIntegrationOptions = {}): AstroInteg
                     rolldownOptions: {
                       output: {
                         codeSplitting: {
-                          groups: [
-                            { name: "lumen-phone-flags", test: /phone-flags\.generated\.js$/u },
-                            { name: "lumen-phone-metadata", test: /libphonenumber-js[/\\]metadata\./u },
-                          ],
+                          groups: LUMEN_PHONE_CHUNK_GROUPS.map((group) => ({ ...group })),
                         },
                       },
                     },
@@ -53,7 +63,7 @@ export function santiSite(options: SantiSiteIntegrationOptions = {}): AstroInteg
                 }
               : {}),
             ...(plugins.length > 0 ? { plugins: plugins as never } : {}),
-            ...(proxy ? { server: { proxy } } : {}),
+            ...(proxyTarget ? { server: { proxy: { "/api/feedback": proxyTarget } } } : {}),
           },
         });
       },

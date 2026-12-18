@@ -5,9 +5,9 @@ import "../styles/shell.css";
 import { BackToTop, Icon, SkipLink } from "@santi020k/lumen-astro";
 import UIPrimitives from "@santi020k/lumen-astro/runtime";
 import MetadataHead from "@santi020k/og/astro/head";
-import type { PageMetadata } from "@santi020k/og/metadata";
+import type { PageMetadata, SiteMetadataOptions } from "@santi020k/og/metadata";
 import { type JsonLdDocument, serializeJsonLd } from "@santi020k/og/schema";
-import type { SiteOptions } from "@santi020k/og/site";
+// Relative import of the compiled helpers: `dist` ships in the npm tarball next to `components`.
 import { type LocaleAlternate, type OgRouteManifestLike, resolveManifestOgImage } from "../dist/index.js";
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
   maskIconColor?: string;
   page: PageMetadata;
   routeManifest?: OgRouteManifestLike;
-  site: SiteOptions;
+  site: SiteMetadataOptions;
   siteName: string;
   structuredData?: JsonLdDocument;
   themeColorDark?: string;
@@ -41,8 +41,10 @@ const {
 const generatedImageUrl = routeManifest
   ? resolveManifestOgImage(routeManifest, page.pathname, site.siteUrl)
   : undefined;
+// Generated manifest images need alt text, so they reuse the page image or the site default image.
+const baseImage = page.image ?? site.defaultImage;
 const metadataPage =
-  generatedImageUrl && page.image ? { ...page, image: { ...page.image, url: generatedImageUrl } } : page;
+  generatedImageUrl && baseImage ? { ...page, image: { ...baseImage, url: generatedImageUrl } } : page;
 ---
 
 <!doctype html>
