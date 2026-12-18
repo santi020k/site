@@ -1,0 +1,87 @@
+{
+  "generatorVersion": "2.0.1",
+  "routes": {
+    "/": {
+      "alt": "Site by santi020k — one Astro shell for every product site",
+      "description": "Shared Astro integration, Lumen UI document shell, Observatory feedback kit, artifact verification, and brand asset generators.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "home.webp",
+          "primary": true,
+          "url": "/og/home.webp?v=77aa5907e076",
+          "version": "77aa5907e076",
+          "width": 1200
+        }
+      ],
+      "pathname": "/",
+      "schemaTypes": [
+        "WebSite",
+        "SoftwareSourceCode"
+      ],
+      "title": "One Astro shell for every product site"
+    },
+    "/quickstart/": {
+      "alt": "Site by santi020k — quickstart for Astro product and docs sites",
+      "description": "Replace duplicated Astro boilerplate, icon scripts, static preview servers, and Playwright accessibility checks across product sites.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "quickstart.webp",
+          "primary": true,
+          "url": "/og/quickstart.webp?v=b6f31cde8b4f",
+          "version": "b6f31cde8b4f",
+          "width": 1200
+        }
+      ],
+      "pathname": "/quickstart/",
+      "schemaTypes": [
+        "WebPage"
+      ],
+      "title": "Quickstart"
+    },
+    "/packages/": {
+      "alt": "Site by santi020k — four focused site packages",
+      "description": "Four modular ESM packages covering Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "packages.webp",
+          "primary": true,
+          "url": "/og/packages.webp?v=94fc22e5ac10",
+          "version": "94fc22e5ac10",
+          "width": 1200
+        }
+      ],
+      "pathname": "/packages/",
+      "schemaTypes": [
+        "WebPage"
+      ],
+      "title": "Packages"
+    },
+    "/privacy/": {
+      "alt": "Site by santi020k — privacy policy rendered with LegalShell",
+      "description": "Privacy policy for Site by santi020k documentation, demonstrating the shared LegalShell component.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "privacy.webp",
+          "primary": true,
+          "url": "/og/privacy.webp?v=02187eaf4cb1",
+          "version": "02187eaf4cb1",
+          "width": 1200
+        }
+      ],
+      "pathname": "/privacy/",
+      "schemaTypes": [
+        "WebPage"
+      ],
+      "title": "Privacy"
+    }
+  },
+  "version": 1
+}

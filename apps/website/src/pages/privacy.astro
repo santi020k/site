@@ -1,0 +1,27 @@
+---
+import LegalShell from "@santi020k/site-astro/components/LegalShell.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { privacyPage, privacyStructuredData, repositoryUrl } from "../lib/seo";
+---
+
+<BaseLayout page={privacyPage} structuredData={privacyStructuredData}>
+  <LegalShell
+    contactHref={`${repositoryUrl}/issues`}
+    contactLabel="open an issue on GitHub"
+    effectiveDate="2026-12-18"
+    eyebrow="LegalShell Demo"
+    summary="This static documentation website collects no personal accounts, tracking cookies, or third-party ad beacons."
+    title="Privacy policy"
+  >
+    <h2>Local preferences only</h2>
+    <p>
+      Choosing light or dark mode or selecting a package manager tab stores a small preference string in your browser's
+      <code>localStorage</code>. That preference never leaves your device.
+    </p>
+    <h2>Static delivery</h2>
+    <p>
+      Pages are pre-rendered at build time and served as static files on Cloudflare Workers. No login sessions or
+      cross-site tracking scripts run on <code>site.santi020k.com</code>.
+    </p>
+  </LegalShell>
+</BaseLayout>

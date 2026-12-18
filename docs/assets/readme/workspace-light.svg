@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-labelledby="ws-title">
+  <title id="ws-title">Site by santi020k — One Astro shell. Every product site.</title>
+  <rect x="1" y="1" width="1198" height="218" rx="20" fill="#f5f5fa" stroke="#363396" stroke-opacity=".24"/>
+  <g transform="translate(48 56) scale(1.9)" fill="#161533">
+    <path d="M10 14A3 3 0 0 1 13 11H43A3 3 0 0 1 46 14V19H10ZM10 23H22V45H13A3 3 0 0 1 10 42ZM26 23H46V35H26Z"/>
+    <path fill="#b86c08" d="M26 39H46V42A3 3 0 0 1 43 45H26Z"/>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
+    <text x="180" y="76" font-size="13" font-weight="600" letter-spacing="2" fill="#363396">SANTI020K / SITE WORKSPACE</text>
+    <text x="180" y="124" font-size="38" font-weight="800" fill="#161533">Site by santi020k</text>
+    <text x="180" y="160" font-size="20" fill="#46456b">One Astro shell. Every product site.</text>
+  </g>
+</svg>

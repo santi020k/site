@@ -1,0 +1,35 @@
+# Spelling policy for Tilde.
+languages = ["en"]
+require-accents = false
+min-word-length = 4
+words = [
+    "astro",
+    "attw",
+    "commitprompt",
+    "coolstead",
+    "dogfooded",
+    "dogfooding",
+    "dogfoods",
+    "doppel",
+    "hreflang",
+    "infisical",
+    "knip",
+    "libphonenumber",
+    "llms",
+    "lumen",
+    "observatory",
+    "publint",
+    "rolldown",
+    "santi",
+    "santi020k",
+    "turnstile",
+    "wrangler",
+]
+
+[files]
+exclude = [
+    "pnpm-lock.yaml",
+    "**/*.svg",
+    "apps/website/public/og/**",
+]
+hidden = true

@@ -1,0 +1,34 @@
+---
+import "../styles/global.css";
+
+import type { PageMetadata } from "@santi020k/og/metadata";
+import type { JsonLdDocument } from "@santi020k/og/schema";
+import SiteDocument from "@santi020k/site-astro/components/SiteDocument.astro";
+import routeManifest from "../../public/og/manifest.json";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { siteCatalog, siteName } from "../lib/seo";
+
+interface Props {
+  page: PageMetadata;
+  structuredData?: JsonLdDocument;
+}
+
+const { page, structuredData } = Astro.props;
+---
+
+<SiteDocument
+  maskIconColor="#1b1a4b"
+  page={page}
+  routeManifest={routeManifest}
+  site={siteCatalog.options}
+  siteName={siteName}
+  structuredData={structuredData}
+  themeColorDark="#0e0e20"
+  themeColorLight="#f5f5fa"
+  themeStorageKey="site-theme"
+>
+  <SiteHeader slot="header" />
+  <slot />
+  <SiteFooter slot="footer" />
+</SiteDocument>

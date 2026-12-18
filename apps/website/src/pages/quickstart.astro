@@ -1,0 +1,39 @@
+---
+import { CodeTabs } from "@santi020k/lumen-astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { docShellItems, testItems } from "../lib/examples";
+import { quickstartPage, quickstartStructuredData } from "../lib/seo";
+---
+
+<BaseLayout page={quickstartPage} structuredData={quickstartStructuredData}>
+  <article class="docs-prose">
+    <p class="eyebrow">Guide</p>
+    <h1>Astro site quickstart</h1>
+    <p>
+      Migrate an existing product or documentation website in four small steps without touching your brand colors or
+      landing page structure.
+    </p>
+
+    <h2>1. Register <code>santiSite()</code> in <code>astro.config.mjs</code></h2>
+    <p>
+      Delete manual Lumen <code>rolldownOptions</code> chunking and local Observatory proxy plugins; <code>santiSite()</code>{" "}
+      configures both automatically.
+    </p>
+
+    <h2>2. Wrap your layout in <code>SiteDocument.astro</code></h2>
+    <div data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs ariaLabel="SiteDocument layout example" items={docShellItems} theme="lumen" />
+    </div>
+
+    <h2>3. Generate icons and audit built HTML</h2>
+    <p>
+      Replace custom icon generation and SEO verification scripts with <code>writeIconSet()</code> from{" "}
+      <code>@santi020k/site-brand</code> and <code>auditBuiltSite()</code> from <code>@santi020k/site-verify</code>.
+    </p>
+
+    <h2>4. Share Playwright light/dark accessibility contracts</h2>
+    <div data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs ariaLabel="Playwright contract test example" items={testItems} theme="lumen" />
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/website": {
+      "entry": ["og.config.mjs", "src/pages/**/*.astro", "tests/**/*.ts"]
+    },
+    "packages/site-astro": {
+      "entry": ["src/index.ts", "components/**/*.astro", "tests/**/*.test.ts"]
+    },
+    "packages/site-feedback": {
+      "entry": ["src/index.ts", "tests/**/*.test.ts"]
+    },
+    "packages/site-verify": {
+      "entry": ["src/index.ts", "tests/**/*.test.ts"]
+    },
+    "packages/site-brand": {
+      "entry": ["src/index.ts", "tests/**/*.test.ts"]
+    }
+  },
+  "ignoreBinaries": ["quality"],
+  "ignoreDependencies": ["@commitlint/config-conventional", "@santi020k/pawl-policy"]
+}

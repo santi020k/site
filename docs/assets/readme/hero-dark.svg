@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="readme-title readme-description">
+  <title id="readme-title">Site by santi020k — One Astro shell. Every product site.</title>
+  <desc id="readme-description">Astro · Lumen UI · OG · Observatory. The Site architectural grid repeats in fine outlines around a warm saffron block.</desc>
+  <rect x="1" y="1" width="1198" height="358" rx="22" fill="#0e0e20" stroke="#a7a4ff" stroke-opacity=".24"/>
+  <path d="M778 25V335" stroke="#a7a4ff" stroke-opacity=".16"/>
+  <svg x="48" y="86" width="280" height="72" viewBox="0 0 140 36" aria-hidden="true">
+    <g transform="translate(-4 -4.4) scale(.8)" fill="#f4f4fc">
+      <path id="grid" d="M10 14A3 3 0 0 1 13 11H43A3 3 0 0 1 46 14V19H10ZM10 23H22V45H13A3 3 0 0 1 10 42ZM26 23H46V35H26Z"/>
+      <path fill="#f5bc4a" d="M26 39H46V42A3 3 0 0 1 43 45H26Z"/>
+    </g>
+    <text x="46" y="28.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8" fill="#f4f4fc">Site</text>
+  </svg>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
+    <text x="48" y="56" font-size="13" font-weight="600" letter-spacing="2" fill="#a7a4ff">ASTRO · LUMEN UI · OG · OBSERVATORY</text>
+    <text x="48" y="184" font-size="21" font-weight="600" fill="#f4f4fc">by santi020k</text>
+    <text x="50" y="225" font-size="27" fill="#f4f4fc">One Astro shell.</text>
+    <text x="50" y="260" font-size="27" fill="#f4f4fc">Every product site.</text>
+    <path d="M50 287H642" stroke="#a7a4ff" stroke-opacity=".3"/>
+    <text x="50" y="320" font-family="ui-monospace,monospace" font-size="13" letter-spacing="1" fill="#a7a4ff">santi020k / site</text>
+  </g>
+  <g transform="translate(989 180)" fill="none" stroke="#a7a4ff" aria-hidden="true">
+    <use xlink:href="#grid" transform="scale(4.2) translate(-28 -28)" stroke-opacity="0.95" stroke-width="0.36"/>
+    <use xlink:href="#grid" transform="scale(4.8) translate(-28 -28)" stroke-opacity="0.82" stroke-width="0.31"/>
+    <use xlink:href="#grid" transform="scale(5.4) translate(-28 -28)" stroke-opacity="0.69" stroke-width="0.28"/>
+    <use xlink:href="#grid" transform="scale(6.0) translate(-28 -28)" stroke-opacity="0.56" stroke-width="0.25"/>
+    <use xlink:href="#grid" transform="scale(6.6) translate(-28 -28)" stroke-opacity="0.44" stroke-width="0.23"/>
+    <use xlink:href="#grid" transform="scale(7.2) translate(-28 -28)" stroke-opacity="0.32" stroke-width="0.21"/>
+    <use xlink:href="#grid" transform="scale(7.8) translate(-28 -28)" stroke-opacity="0.21" stroke-width="0.19"/>
+    <use xlink:href="#grid" transform="scale(8.4) translate(-28 -28)" stroke-opacity="0.12" stroke-width="0.18"/>
+    <rect x="-8" y="46" width="84" height="26" rx="8" fill="#f5bc4a" stroke="none"/>
+  </g>
+</svg>

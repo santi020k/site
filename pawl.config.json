@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/@santi020k/pawl/pawl.config.schema.json",
+  "extends": ["@santi020k/pawl-policy"],
+  "engine": "biome",
+  "formatter": "biome",
+  "style": {
+    "indent": 2,
+    "quotes": "double",
+    "semicolons": true,
+    "trailingCommas": "all",
+    "arrowParens": "always",
+    "lineWidth": 120
+  },
+  "ignore": ["apps/website/public/og/manifest.json"],
+  "overrides": [
+    {
+      "files": ["apps/website/**/*.astro", "packages/site-astro/components/**/*.astro"],
+      "rules": {
+        "import/no-unresolved": "off"
+      }
+    },
+    {
+      "files": ["**/tests/**", "scripts/**/*.test.mjs"],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    },
+    {
+      "files": ["packages/site-verify/src/preview.ts", "packages/site-verify/src/audit.ts"],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    },
+    {
+      "files": ["apps/website/src/styles/*.css", "packages/site-astro/styles/*.css"],
+      "rules": {
+        "biome:complexity/noImportantStyles": "off",
+        "biome:style/noDescendingSpecificity": "off"
+      }
+    },
+    {
+      "files": ["apps/website/public/*.svg", "apps/website/src/assets/*.svg"],
+      "rules": {
+        "biome:a11y/noSvgWithoutTitle": "off"
+      }
+    }
+  ]
+}

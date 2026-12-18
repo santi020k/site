@@ -1,0 +1,22 @@
+{
+  "name": "Site by santi020k",
+  "short_name": "Site",
+  "description": "Shared Astro product and documentation site shell built on Lumen UI and OG.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5fa",
+  "theme_color": "#1b1a4b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/maskable-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

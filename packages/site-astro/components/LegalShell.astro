@@ -1,0 +1,52 @@
+---
+interface Props {
+  contactEmail?: string;
+  contactHref?: string;
+  contactLabel?: string;
+  effectiveDate: string;
+  eyebrow?: string;
+  summary: string;
+  title: string;
+}
+
+const {
+  contactEmail,
+  contactHref,
+  contactLabel = "Contact support",
+  effectiveDate,
+  eyebrow = "Legal",
+  summary,
+  title,
+} = Astro.props;
+---
+
+<article class="santi-legal-shell">
+  <header class="santi-legal-header">
+    <p class="santi-legal-eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <p class="santi-legal-summary">{summary}</p>
+    <p class="santi-legal-meta">Effective date: <time datetime={effectiveDate}>{effectiveDate}</time></p>
+  </header>
+  <div class="santi-legal-body">
+    <slot />
+  </div>
+  {(contactEmail || contactHref) && (
+    <aside class="santi-legal-contact" aria-label="Contact information">
+      <h2>Questions</h2>
+      <p>
+        {contactEmail && (
+          <>
+            Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          </>
+        )}
+        {contactEmail && contactHref && " or "}
+        {contactHref && (
+          <a href={contactHref} target="_blank" rel="noopener noreferrer">
+            {contactLabel}
+          </a>
+        )}
+        .
+      </p>
+    </aside>
+  )}
+</article>

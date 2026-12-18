@@ -1,0 +1,141 @@
+---
+import { ButtonLink, CodeTabs } from "@santi020k/lumen-astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { packageVersion, sitePackages } from "../lib/packages";
+import { homePage, homeStructuredData } from "../lib/seo";
+
+const installItems = [
+  {
+    code: `pnpm add @santi020k/site-astro@${packageVersion} @santi020k/site-feedback@${packageVersion}
+pnpm add -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}`,
+    label: "pnpm",
+    language: "shell",
+    value: "pnpm",
+  },
+  {
+    code: `npm install @santi020k/site-astro@${packageVersion} @santi020k/site-feedback@${packageVersion}
+npm install -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}`,
+    label: "npm",
+    language: "shell",
+    value: "npm",
+  },
+] as const;
+
+const usageItems = [
+  {
+    code: `import sitemap from "@astrojs/sitemap";
+import { santiSite } from "@santi020k/site-astro";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [
+    sitemap(),
+    santiSite({
+      observatory: { localMock: true, projectSlug: "coolstead" },
+    }),
+  ],
+  output: "static",
+  site: "https://coolstead.santi020k.com",
+  trailingSlash: "always",
+});`,
+    label: "astro.config.mjs",
+    language: "javascript",
+    value: "config",
+  },
+  {
+    code: `import { writeIconSet } from "@santi020k/site-brand";
+import { auditBuiltSite } from "@santi020k/site-verify";
+
+await writeIconSet({ faviconPath: "public/favicon.svg", outputDir: "public" });
+const report = await auditBuiltSite({
+  distDir: "dist",
+  requireLlmsTxt: true,
+  requiredRoutes: ["/", "/privacy/", "/404.html"],
+  siteUrl: "https://coolstead.santi020k.com",
+});`,
+    label: "brand + verify",
+    language: "typescript",
+    value: "verify",
+  },
+] as const;
+---
+
+<BaseLayout page={homePage} structuredData={homeStructuredData}>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div>
+      <p class="eyebrow">Astro · Lumen UI · OG · Observatory</p>
+      <h1 id="hero-heading">One Astro shell. Every product site.</h1>
+      <p class="hero-lead">
+        Stop copying document layouts, Lumen Rolldown chunking rules, icon scripts, static test servers, and Playwright
+        accessibility loops across 30+ websites. Keep each product's visual identity local while sharing the shell.
+      </p>
+      <div class="hero-actions">
+        <ButtonLink href="/quickstart/" variant="primary">Read quickstart</ButtonLink>
+        <ButtonLink href="/packages/" variant="outline">Browse 4 packages</ButtonLink>
+      </div>
+      <div class="hero-meta">
+        <span>v{packageVersion}</span>
+        <span>MIT License</span>
+        <span>Dogfooded by this website</span>
+      </div>
+    </div>
+
+    <aside class="shell-preview" aria-label="Layered site shell architecture">
+      <p class="shell-preview-title">What stays local vs. shared</p>
+      <div class="shell-layers">
+        <div class="shell-layer shell-layer--accent">
+          <strong>Your Product Website (Local)</strong>
+          <span>Brand palette, landing sections, interactive demos, screenshots, product copy</span>
+        </div>
+        <div class="shell-layer">
+          <strong>@santi020k/site-astro + site-feedback</strong>
+          <span>SiteDocument, LegalShell, Rolldown chunking, hreflang, llms.txt, Observatory dev mock</span>
+        </div>
+        <div class="shell-layer">
+          <strong>@santi020k/site-brand + site-verify</strong>
+          <span>mask-icon + apple-touch-icon.png + hero SVGs + HTML artifact audit + Playwright contracts</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section" id="packages" aria-labelledby="packages-heading">
+    <p class="eyebrow">Package suite</p>
+    <h2 id="packages-heading" class="section-heading">Four packages replacing thousands of lines of site glue</h2>
+    <p class="section-intro">
+      Every package builds on top of <code>@santi020k/lumen-astro</code> and <code>@santi020k/og</code> without locking
+      you into one rigid visual template.
+    </p>
+    <div class="package-grid">
+      {sitePackages.map((pkg) => (
+        <article class="package-card">
+          <div class="package-card-head">
+            <span class="package-name">{pkg.name}</span>
+            <span class="package-tag">{pkg.tag}</span>
+          </div>
+          <p class="package-summary">{pkg.summary}</p>
+          <p class="package-replaces"><strong>Replaces:</strong> {pkg.replaces}</p>
+          <div class="package-exports">
+            {pkg.exports.slice(0, 4).map((item) => (
+              <span class="export-pill">{item}</span>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-heading">
+    <p class="eyebrow">Adoption</p>
+    <h2 id="install-heading" class="section-heading">Adopt incrementally in any Astro 7 site</h2>
+    <p class="section-intro">
+      This documentation site itself runs <code>santiSite()</code>, <code>SiteDocument.astro</code>,{" "}
+      <code>LegalShell.astro</code>, <code>writeIconSet()</code>, <code>auditBuiltSite()</code>, and{" "}
+      <code>runRouteContract()</code>.
+    </p>
+    <div style="display: grid; gap: 1.25rem;" data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs ariaLabel="Install site packages" items={installItems} storageKey="site-pkg-manager" theme="lumen" wrap={false} />
+      <CodeTabs ariaLabel="Astro configuration and verification examples" items={usageItems} storageKey="site-usage-tab" theme="lumen" />
+    </div>
+  </section>
+</BaseLayout>

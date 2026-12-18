@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { packageVersion, sitePackages } from "../lib/packages";
+import { packagesPage, packagesStructuredData } from "../lib/seo";
+---
+
+<BaseLayout page={packagesPage} structuredData={packagesStructuredData}>
+  <div class="docs-prose" style="margin-bottom: 2rem;">
+    <p class="eyebrow">Reference · v{packageVersion}</p>
+    <h1>Packages</h1>
+    <p>
+      All four packages share one fixed version number and publish to public npm under <code>@santi020k/*</code> so
+      both public open-source repos and private product sites install them cleanly without registry token overhead.
+    </p>
+  </div>
+
+  <div class="package-grid">
+    {sitePackages.map((pkg) => (
+      <article class="package-card">
+        <div class="package-card-head">
+          <span class="package-name">{pkg.name}</span>
+          <span class="package-tag">{pkg.tag}</span>
+        </div>
+        <p class="package-summary">{pkg.summary}</p>
+        <p class="package-replaces"><strong>Replaces:</strong> {pkg.replaces}</p>
+        <div class="package-exports">
+          {pkg.exports.map((item) => (
+            <span class="export-pill">{item}</span>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
