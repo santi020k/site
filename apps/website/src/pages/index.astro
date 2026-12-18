@@ -47,12 +47,18 @@ export default defineConfig({
 import { auditBuiltSite } from "@santi020k/site-verify";
 
 await writeIconSet({ faviconPath: "public/favicon.svg", outputDir: "public" });
+
+// After astro build: metadata, internal links, assets, alt text, and sitemap coverage.
 const report = await auditBuiltSite({
   distDir: "dist",
   requireLlmsTxt: true,
   requiredRoutes: ["/", "/privacy/", "/404.html"],
   siteUrl: "https://coolstead.santi020k.com",
-});`,
+});
+if (!report.ok) {
+  console.error(report.findings);
+  process.exit(1);
+}`,
     label: "brand + verify",
     language: "typescript",
     value: "verify",
@@ -110,7 +116,7 @@ const report = await auditBuiltSite({
       {sitePackages.map((pkg) => (
         <article class="package-card">
           <div class="package-card-head">
-            <span class="package-name">{pkg.name}</span>
+            <a class="package-name package-link" href={`/packages/${pkg.slug}/`}>{pkg.name}</a>
             <span class="package-tag">{pkg.tag}</span>
           </div>
           <p class="package-summary">{pkg.summary}</p>
@@ -134,8 +140,22 @@ const report = await auditBuiltSite({
       <code>runRouteContract()</code>.
     </p>
     <div style="display: grid; gap: 1.25rem;" data-lumen-preset="default" data-lumen-scheme="dark">
-      <CodeTabs ariaLabel="Install site packages" items={installItems} storageKey="site-pkg-manager" theme="lumen" wrap={false} />
-      <CodeTabs ariaLabel="Astro configuration and verification examples" items={usageItems} storageKey="site-usage-tab" theme="lumen" />
+      <CodeTabs
+        ariaLabel="Install site packages"
+        codeLabel="Install command"
+        items={installItems}
+        storageKey="site-pkg-manager"
+        theme="lumen"
+        wrap={false}
+      />
+      <CodeTabs
+        ariaLabel="Astro configuration and verification examples"
+        codeLabel="Configuration and verification code"
+        items={usageItems}
+        storageKey="site-usage-tab"
+        theme="lumen"
+        wrap={false}
+      />
     </div>
   </section>
 </BaseLayout>

@@ -1,6 +1,15 @@
 import { readFileSync } from "node:fs";
 import { definePresetConfig } from "@santi020k/og/presets";
-import { homePage, packagesPage, privacyPage, quickstartPage, siteCatalog, siteName } from "./src/lib/seo.ts";
+import { sitePackages } from "./src/lib/packages.ts";
+import {
+  homePage,
+  packagePage,
+  packagesPage,
+  privacyPage,
+  quickstartPage,
+  siteCatalog,
+  siteName,
+} from "./src/lib/seo.ts";
 
 // Every package shares one version, so the badge follows the released one.
 const packageManifest = "../../packages/site-astro/package.json";
@@ -8,7 +17,7 @@ const { version } = JSON.parse(readFileSync(new URL(packageManifest, import.meta
 
 export default definePresetConfig({
   cache: {
-    sources: ["og.config.mjs", packageManifest, "public/favicon.svg", "src/lib/seo.ts"],
+    sources: ["og.config.mjs", packageManifest, "public/favicon.svg", "src/lib/packages.ts", "src/lib/seo.ts"],
   },
   cards: [
     siteCatalog.card(homePage, {
@@ -26,6 +35,11 @@ export default definePresetConfig({
     siteCatalog.card(packagesPage, {
       data: ({ description, title }) => ({ badge: "4 packages", description, title, variant: "docs" }),
     }),
+    ...sitePackages.map((pkg) =>
+      siteCatalog.card(packagePage(pkg), {
+        data: ({ description, title }) => ({ badge: pkg.tag, description, title, variant: "docs" }),
+      }),
+    ),
     siteCatalog.card(privacyPage, {
       data: ({ description, title }) => ({ badge: "LegalShell demo", description, title, variant: "docs" }),
     }),

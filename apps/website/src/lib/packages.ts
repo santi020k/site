@@ -3,19 +3,28 @@ import astroPackage from "../../../../packages/site-astro/package.json" with { t
 export const packageVersion = astroPackage.version;
 
 export interface SitePackageSummary {
+  /** Meta description for the package guide page, at most 160 characters. */
+  description: string;
   exports: readonly string[];
   name: string;
   replaces: string;
+  /** Where the package code runs. */
+  runtime: string;
+  /** Folder under `packages/`, also the guide page path segment. */
+  slug: string;
   summary: string;
   tag: string;
 }
 
 export const sitePackages: readonly SitePackageSummary[] = [
   {
+    description:
+      "Astro 7 integration, SiteDocument and LegalShell layouts, Markdown table plugin, and llms.txt, robots, and hreflang helpers.",
     exports: [
       "santiSite",
       "SiteDocument.astro",
       "LegalShell.astro",
+      "scrollableTables",
       "resolveManifestOgImage",
       "buildLocaleAlternates",
       "renderLlmsTxt",
@@ -24,30 +33,44 @@ export const sitePackages: readonly SitePackageSummary[] = [
     name: "@santi020k/site-astro",
     replaces:
       "Per-site Rolldown chunk hacks, BaseLayout boilerplate, LegalPage templates, and hreflang/llms.txt scripts",
+    runtime: "Astro 7 build and dev",
+    slug: "site-astro",
     summary:
-      "Astro integration configuring Lumen phone chunking and Observatory dev proxying, plus shared document/legal shells and metadata helpers.",
+      "Astro integration for Lumen phone chunking and Observatory dev feedback, shared document and legal shells, a Markdown table plugin, and metadata helpers.",
     tag: "Astro Shell",
   },
   {
-    exports: ["createObservatoryFeedbackClient", "createLocalFeedbackVitePlugin"],
+    description:
+      "Typed Observatory feedback client for public ideas, moderated submissions, and votes, with an offline Vite dev mock of the API.",
+    exports: ["createObservatoryFeedbackClient", "ObservatoryFeedbackError", "createLocalFeedbackVitePlugin"],
     name: "@santi020k/site-feedback",
     replaces: "Hand-rolled fetch wrappers and per-site local-feedback.mjs dev servers across product websites",
+    runtime: "Browser and Vite dev",
+    slug: "site-feedback",
     summary:
       "Typed Observatory feedback API client for public ideas, moderated submissions, and hashed votes, paired with an offline Vite dev plugin.",
     tag: "Feedback",
   },
   {
+    description:
+      "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist safely, and run Playwright and axe-core contracts.",
     exports: ["auditBuiltSite", "createStaticPreviewServer", "runRouteContract"],
     name: "@santi020k/site-verify",
     replaces: "Copy-pasted serve-static.mjs, website-artifact.mjs, validate-website-seo.mjs, and Playwright axe loops",
+    runtime: "Node.js 22 and Playwright",
+    slug: "site-verify",
     summary:
-      "Built-HTML contract auditor, traversal-safe static preview server, and reusable Playwright + axe-core verification runner.",
+      "Built-HTML auditor for metadata, internal links, and sitemap coverage, a traversal-safe static preview server, and a Playwright + axe-core runner.",
     tag: "Verification",
   },
   {
-    exports: ["deriveIconAssets", "writeIconSet", "renderReadmeHeroSvg"],
+    description:
+      "Generate mask icons, maskable icons, and an opaque apple-touch-icon.png from one favicon.svg, plus light and dark README hero SVGs.",
+    exports: ["writeIconSet", "deriveIconAssets", "renderReadmeHeroSvg"],
     name: "@santi020k/site-brand",
     replaces: "Per-repo generate-icons.mjs scripts and manually edited 1200×360 README hero SVGs",
+    runtime: "Node.js 22 build",
+    slug: "site-brand",
     summary:
       "Deterministic mask-icon, maskable-icon, 180×180 apple-touch-icon.png, and light/dark README hero SVG generators.",
     tag: "Brand Assets",

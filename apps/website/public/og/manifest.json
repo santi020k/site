@@ -10,8 +10,8 @@
           "height": 630,
           "output": "home.webp",
           "primary": true,
-          "url": "/og/home.webp?v=d0c8a304235f",
-          "version": "d0c8a304235f",
+          "url": "/og/home.webp?v=52c47111f519",
+          "version": "52c47111f519",
           "width": 1200
         }
       ],
@@ -24,15 +24,15 @@
     },
     "/quickstart/": {
       "alt": "Site by santi020k — quickstart for Astro product and docs sites",
-      "description": "Replace duplicated Astro boilerplate, icon scripts, static preview servers, and Playwright accessibility checks across product sites.",
+      "description": "Move an Astro 7 site onto the shared shell in five steps: integration, layout, icons, a built-HTML audit, and Playwright contracts.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "quickstart.webp",
           "primary": true,
-          "url": "/og/quickstart.webp?v=df11b03ac444",
-          "version": "df11b03ac444",
+          "url": "/og/quickstart.webp?v=b4b7bea445a0",
+          "version": "b4b7bea445a0",
           "width": 1200
         }
       ],
@@ -51,8 +51,8 @@
           "height": 630,
           "output": "packages.webp",
           "primary": true,
-          "url": "/og/packages.webp?v=80d7ddcadb22",
-          "version": "80d7ddcadb22",
+          "url": "/og/packages.webp?v=9acf3d7d7b4c",
+          "version": "9acf3d7d7b4c",
           "width": 1200
         }
       ],
@@ -61,6 +61,90 @@
         "WebPage"
       ],
       "title": "Packages"
+    },
+    "/packages/site-astro/": {
+      "alt": "@santi020k/site-astro — astro shell package for Astro sites",
+      "description": "Astro 7 integration, SiteDocument and LegalShell layouts, Markdown table plugin, and llms.txt, robots, and hreflang helpers.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "package-site-astro.webp",
+          "primary": true,
+          "url": "/og/package-site-astro.webp?v=ef08eedc098e",
+          "version": "ef08eedc098e",
+          "width": 1200
+        }
+      ],
+      "pathname": "/packages/site-astro/",
+      "schemaTypes": [
+        "WebPage",
+        "SoftwareSourceCode"
+      ],
+      "title": "@santi020k/site-astro"
+    },
+    "/packages/site-feedback/": {
+      "alt": "@santi020k/site-feedback — feedback package for Astro sites",
+      "description": "Typed Observatory feedback client for public ideas, moderated submissions, and votes, with an offline Vite dev mock of the API.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "package-site-feedback.webp",
+          "primary": true,
+          "url": "/og/package-site-feedback.webp?v=d75ae08074ec",
+          "version": "d75ae08074ec",
+          "width": 1200
+        }
+      ],
+      "pathname": "/packages/site-feedback/",
+      "schemaTypes": [
+        "WebPage",
+        "SoftwareSourceCode"
+      ],
+      "title": "@santi020k/site-feedback"
+    },
+    "/packages/site-verify/": {
+      "alt": "@santi020k/site-verify — verification package for Astro sites",
+      "description": "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist safely, and run Playwright and axe-core contracts.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "package-site-verify.webp",
+          "primary": true,
+          "url": "/og/package-site-verify.webp?v=3ec09078d4e5",
+          "version": "3ec09078d4e5",
+          "width": 1200
+        }
+      ],
+      "pathname": "/packages/site-verify/",
+      "schemaTypes": [
+        "WebPage",
+        "SoftwareSourceCode"
+      ],
+      "title": "@santi020k/site-verify"
+    },
+    "/packages/site-brand/": {
+      "alt": "@santi020k/site-brand — brand assets package for Astro sites",
+      "description": "Generate mask icons, maskable icons, and an opaque apple-touch-icon.png from one favicon.svg, plus light and dark README hero SVGs.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "package-site-brand.webp",
+          "primary": true,
+          "url": "/og/package-site-brand.webp?v=484788273a28",
+          "version": "484788273a28",
+          "width": 1200
+        }
+      ],
+      "pathname": "/packages/site-brand/",
+      "schemaTypes": [
+        "WebPage",
+        "SoftwareSourceCode"
+      ],
+      "title": "@santi020k/site-brand"
     },
     "/privacy/": {
       "alt": "Site by santi020k — privacy policy rendered with LegalShell",
@@ -71,8 +155,8 @@
           "height": 630,
           "output": "privacy.webp",
           "primary": true,
-          "url": "/og/privacy.webp?v=e9b691952326",
-          "version": "e9b691952326",
+          "url": "/og/privacy.webp?v=4e0b863a3f22",
+          "version": "4e0b863a3f22",
           "width": 1200
         }
       ],

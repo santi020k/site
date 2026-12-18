@@ -1,5 +1,6 @@
 import { composeJsonLd, defineSchema, webPageSchema, webSiteSchema } from "@santi020k/og/schema";
 import { defineSite } from "@santi020k/og/site";
+import { packageVersion, type SitePackageSummary, sitePackages } from "./packages.ts";
 
 export const siteName = "Site by santi020k";
 const siteUrl = "https://site.santi020k.com";
@@ -8,7 +9,7 @@ export const repositoryUrl = "https://github.com/santi020k/site";
 const homeDescription =
   "Shared Astro integration, Lumen UI document shell, Observatory feedback kit, artifact verification, and brand asset generators.";
 const quickstartDescription =
-  "Replace duplicated Astro boilerplate, icon scripts, static preview servers, and Playwright accessibility checks across product sites.";
+  "Move an Astro 7 site onto the shared shell in five steps: integration, layout, icons, a built-HTML audit, and Playwright contracts.";
 const packagesDescription =
   "Four modular ESM packages covering Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.";
 const privacyDescription =
@@ -88,6 +89,32 @@ export const privacyPage = siteCatalog.page({
   title: "Privacy",
 });
 
+const packagePages = new Map(
+  sitePackages.map((pkg) => [
+    pkg.slug,
+    siteCatalog.page({
+      description: pkg.description,
+      image: {
+        alt: `${pkg.name} — ${pkg.tag.toLowerCase()} package for Astro sites`,
+        height: 630,
+        output: `package-${pkg.slug}.webp`,
+        width: 1200,
+      },
+      pathname: `/packages/${pkg.slug}/`,
+      schemaTypes: ["WebPage", "SoftwareSourceCode"],
+      title: pkg.name,
+    }),
+  ]),
+);
+
+export function packagePage(pkg: SitePackageSummary) {
+  const page = packagePages.get(pkg.slug);
+  if (!page) {
+    throw new Error(`No page metadata for ${pkg.name}`);
+  }
+  return page;
+}
+
 export const notFoundPage = siteCatalog.page({
   description: "The requested Site documentation page could not be found.",
   pathname: "/404.html",
@@ -159,3 +186,29 @@ export const privacyStructuredData = composeJsonLd(
   }),
   author,
 );
+
+export function packageStructuredData(pkg: SitePackageSummary) {
+  const url = `${siteUrl}/packages/${pkg.slug}/`;
+  return composeJsonLd(
+    webPageSchema({
+      description: pkg.description,
+      id: `${url}#webpage`,
+      inLanguage: "en",
+      name: pkg.name,
+      url,
+    }),
+    defineSchema({
+      "@id": `${url}#software`,
+      "@type": "SoftwareSourceCode",
+      author,
+      codeRepository: `${repositoryUrl}/tree/main/packages/${pkg.slug}`,
+      description: pkg.description,
+      license: `${repositoryUrl}/blob/main/LICENSE`,
+      name: pkg.name,
+      programmingLanguage: "TypeScript",
+      sameAs: [`https://www.npmjs.com/package/${pkg.name}`],
+      url,
+      version: packageVersion,
+    }),
+  );
+}

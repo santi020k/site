@@ -11,3 +11,4 @@ test-results/
 quality.sarif
 *.tsbuildinfo
 .DS_Store
+.pawl/backups/

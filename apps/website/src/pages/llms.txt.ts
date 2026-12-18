@@ -1,5 +1,6 @@
 import { renderLlmsTxt } from "@santi020k/site-astro";
 import type { APIRoute } from "astro";
+import { sitePackages } from "../lib/packages";
 
 export const GET: APIRoute = () =>
   new Response(
@@ -9,7 +10,7 @@ export const GET: APIRoute = () =>
         {
           links: [
             { description: "Architecture overview and package matrix", href: "/", title: "Overview" },
-            { description: "Four-step migration guide for Astro 7 sites", href: "/quickstart/", title: "Quickstart" },
+            { description: "Five-step migration guide for Astro 7 sites", href: "/quickstart/", title: "Quickstart" },
             {
               description: "Reference for site-astro, site-feedback, site-verify, and site-brand",
               href: "/packages/",
@@ -18,6 +19,14 @@ export const GET: APIRoute = () =>
             { description: "Privacy policy rendered with LegalShell", href: "/privacy/", title: "Privacy" },
           ],
           title: "Documentation",
+        },
+        {
+          links: sitePackages.map((pkg) => ({
+            description: pkg.description,
+            href: `/packages/${pkg.slug}/`,
+            title: pkg.name,
+          })),
+          title: "Package guides",
         },
       ],
       siteUrl: "https://site.santi020k.com",

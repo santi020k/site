@@ -1,7 +1,7 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { packageVersion, sitePackages } from "../lib/packages";
-import { packagesPage, packagesStructuredData } from "../lib/seo";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { packageVersion, sitePackages } from "../../lib/packages";
+import { packagesPage, packagesStructuredData } from "../../lib/seo";
 ---
 
 <BaseLayout page={packagesPage} structuredData={packagesStructuredData}>
@@ -9,8 +9,9 @@ import { packagesPage, packagesStructuredData } from "../lib/seo";
     <p class="eyebrow">Reference · v{packageVersion}</p>
     <h1>Packages</h1>
     <p>
-      All four packages share one fixed version number and publish to public npm under <code>@santi020k/*</code> so
-      both public open-source repos and private product sites install them cleanly without registry token overhead.
+      All four packages share one fixed version number and publish to public npm under <code>@santi020k/*</code>, so
+      public open-source repos and private product sites install them without a registry token. Each guide below is the
+      package README, the same text npm shows.
     </p>
   </div>
 
@@ -18,7 +19,7 @@ import { packagesPage, packagesStructuredData } from "../lib/seo";
     {sitePackages.map((pkg) => (
       <article class="package-card">
         <div class="package-card-head">
-          <span class="package-name">{pkg.name}</span>
+          <a class="package-name package-link" href={`/packages/${pkg.slug}/`}>{pkg.name}</a>
           <span class="package-tag">{pkg.tag}</span>
         </div>
         <p class="package-summary">{pkg.summary}</p>

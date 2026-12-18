@@ -5,7 +5,14 @@ import { auditBuiltSite } from "@santi020k/site-verify";
 const result = await auditBuiltSite({
   distDir: fileURLToPath(new URL("../dist", import.meta.url)),
   requireLlmsTxt: true,
-  requiredRoutes: ["/", "/quickstart/", "/packages/", "/privacy/", "/404.html"],
+  requiredRoutes: [
+    "/",
+    "/quickstart/",
+    "/packages/",
+    ...["site-astro", "site-feedback", "site-verify", "site-brand"].map((slug) => `/packages/${slug}/`),
+    "/privacy/",
+    "/404.html",
+  ],
   siteUrl: "https://site.santi020k.com",
 });
 

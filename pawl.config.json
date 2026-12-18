@@ -14,7 +14,11 @@
   "ignore": ["apps/website/public/og/manifest.json"],
   "overrides": [
     {
-      "files": ["apps/website/**/*.astro", "packages/site-astro/components/**/*.astro"],
+      "files": [
+        "apps/website/**/*.astro",
+        "apps/website/src/content.config.ts",
+        "packages/site-astro/components/**/*.astro"
+      ],
       "rules": {
         "import/no-unresolved": "off"
       }

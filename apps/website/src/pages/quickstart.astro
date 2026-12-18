@@ -1,7 +1,7 @@
 ---
 import { CodeTabs } from "@santi020k/lumen-astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { docShellItems, testItems } from "../lib/examples";
+import { auditItems, configItems, iconItems, installItems, layoutItems, testItems } from "../lib/examples";
 import { quickstartPage, quickstartStructuredData } from "../lib/seo";
 ---
 
@@ -10,30 +10,114 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
     <p class="eyebrow">Guide</p>
     <h1>Astro site quickstart</h1>
     <p>
-      Migrate an existing product or documentation website in four small steps without touching your brand colors or
-      landing page structure.
+      Move an existing product or documentation site onto the shared shell without touching your brand colors or
+      landing page. Each step works on its own, so you can stop after any of them.
     </p>
 
-    <h2>1. Register <code>santiSite()</code> in <code>astro.config.mjs</code></h2>
+    <h2>1. Install</h2>
     <p>
-      Delete manual Lumen <code>rolldownOptions</code> chunking and local Observatory proxy plugins; <code>santiSite()</code>{" "}
-      configures both automatically.
+      <code>site-astro</code> runs in your site; <code>site-verify</code> and <code>site-brand</code> only run in
+      scripts and CI, so they are dev dependencies. All four packages share one version.
     </p>
-
-    <h2>2. Wrap your layout in <code>SiteDocument.astro</code></h2>
     <div data-lumen-preset="default" data-lumen-scheme="dark">
-      <CodeTabs ariaLabel="SiteDocument layout example" items={docShellItems} theme="lumen" />
+      <CodeTabs
+        ariaLabel="Install command"
+        codeLabel="Install command"
+        items={installItems}
+        storageKey="site-pkg-manager"
+        theme="lumen"
+        wrap={false}
+      />
     </div>
 
-    <h2>3. Generate icons and audit built HTML</h2>
+    <h2>2. Register <code>santiSite()</code></h2>
     <p>
-      Replace custom icon generation and SEO verification scripts with <code>writeIconSet()</code> from{" "}
-      <code>@santi020k/site-brand</code> and <code>auditBuiltSite()</code> from <code>@santi020k/site-verify</code>.
+      Delete hand-written Lumen <code>rolldownOptions</code> chunk groups and local Observatory proxy plugins.{" "}
+      <code>santiSite()</code> moves Lumen's phone input data out of startup JavaScript and, in <code>astro dev</code>{" "}
+      only, mocks or proxies the feedback API.
     </p>
-
-    <h2>4. Share Playwright light/dark accessibility contracts</h2>
     <div data-lumen-preset="default" data-lumen-scheme="dark">
-      <CodeTabs ariaLabel="Playwright contract test example" items={testItems} theme="lumen" />
+      <CodeTabs
+        ariaLabel="Astro configuration example"
+        codeLabel="Astro configuration code"
+        items={configItems}
+        theme="lumen"
+        wrap={false}
+      />
     </div>
+
+    <h2>3. Wrap your layout in <code>SiteDocument.astro</code></h2>
+    <p>
+      One component renders the whole document: Lumen styles, Open Graph and JSON-LD metadata, a no-flash theme
+      script, the skip link, and the icon links. <code>LegalShell.astro</code> gives privacy and terms pages the same
+      frame.
+    </p>
+    <div data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs
+        ariaLabel="Layout examples"
+        codeLabel="Layout code"
+        items={layoutItems}
+        theme="lumen"
+        wrap={false}
+      />
+    </div>
+
+    <h2>4. Generate icons from one favicon</h2>
+    <p>
+      Keep <code>public/favicon.svg</code> as the only hand-made icon. Its first element must be a full-size{" "}
+      <code>&lt;rect id="tile"&gt;</code> with a hex fill; the script derives the rest before every build.
+    </p>
+    <div data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs
+        ariaLabel="Icon generation example"
+        codeLabel="Icon generation code"
+        items={iconItems}
+        theme="lumen"
+        wrap={false}
+      />
+    </div>
+
+    <h2>5. Audit the built HTML</h2>
+    <p>
+      <code>auditBuiltSite()</code> reads <code>dist</code> after <code>astro build</code> and fails on missing titles,
+      descriptions, canonical URLs, Open Graph images, broken internal links and <code>#fragments</code>, missing
+      assets, images without <code>alt</code>, and pages missing from the sitemap. It never fetches external URLs.
+    </p>
+    <div data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs
+        ariaLabel="Built site audit example"
+        codeLabel="Built site audit code"
+        items={auditItems}
+        theme="lumen"
+        wrap={false}
+      />
+    </div>
+
+    <h2>6. Run light and dark accessibility contracts</h2>
+    <p>
+      Serve <code>dist</code> the way production does, then check every route in both color schemes for axe-core
+      violations, horizontal overflow, and a single <code>h1</code>. Run it in a phone project too.
+    </p>
+    <div data-lumen-preset="default" data-lumen-scheme="dark">
+      <CodeTabs
+        ariaLabel="Playwright contract example"
+        codeLabel="Playwright contract code"
+        items={testItems}
+        theme="lumen"
+        wrap={false}
+      />
+    </div>
+
+    <h2>Next steps</h2>
+    <ul>
+      <li>
+        <a href="/packages/site-feedback/">site-feedback</a>: add an Observatory ideas board and feedback form.
+      </li>
+      <li>
+        <a href="/packages/site-astro/">site-astro</a>: <code>llms.txt</code>, <code>robots.txt</code>, and hreflang
+        helpers.
+      </li>
+      <li><a href="/packages/">Package reference</a>: usage, options, and limits for every package.</li>
+    </ul>
   </article>
 </BaseLayout>

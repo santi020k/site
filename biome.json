@@ -137,7 +137,11 @@
       }
     },
     {
-      "includes": ["apps/website/**/*.astro", "packages/site-astro/components/**/*.astro"],
+      "includes": [
+        "apps/website/**/*.astro",
+        "apps/website/src/content.config.ts",
+        "packages/site-astro/components/**/*.astro"
+      ],
       "linter": {
         "rules": {
           "correctness": {

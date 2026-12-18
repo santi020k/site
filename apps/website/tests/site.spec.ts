@@ -2,9 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { runRouteContract } from "@santi020k/site-verify";
 import routeManifest from "../public/og/manifest.json" with { type: "json" };
-import { packageVersion } from "../src/lib/packages";
+import { packageVersion, sitePackages } from "../src/lib/packages";
 
-const routes = ["/", "/quickstart/", "/packages/", "/privacy/"] as const;
+const routes = [
+  "/",
+  "/quickstart/",
+  "/packages/",
+  ...sitePackages.map(({ slug }) => `/packages/${slug}/`),
+  "/privacy/",
+];
 
 test("renders home page metadata, OG image, and install tabs", async ({ page }) => {
   await page.goto("/");
@@ -46,10 +52,45 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
+test("opens each package guide from the package index", async ({ page }) => {
+  await page.goto("/packages/");
+
+  for (const pkg of sitePackages) {
+    await expect(page.getByRole("link", { exact: true, name: pkg.name })).toHaveAttribute(
+      "href",
+      `/packages/${pkg.slug}/`,
+    );
+  }
+
+  await page.getByRole("link", { exact: true, name: "@santi020k/site-verify" }).click();
+  await expect(page).toHaveURL(/\/packages\/site-verify\/$/u);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("@santi020k/site-verify");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://site.santi020k.com/packages/site-verify/",
+  );
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Packages");
+  await expect(page.getByRole("heading", { level: 2, name: "Install" })).toBeVisible();
+  // README tables scroll inside a labelled, focusable region instead of widening the page.
+  await expect(page.getByRole("region", { name: "auditBuiltSite(options) (table)" })).toBeVisible();
+
+  // The outline is a desktop sidebar; small screens read the guide top to bottom.
+  const outline = page.getByRole("navigation", { name: "On this page" });
+  if (await outline.isVisible()) {
+    await outline.getByRole("link", { name: "runRouteContract(input)" }).click();
+    await expect(page).toHaveURL(/#runRouteContractInput$/iu);
+  }
+
+  await page.getByRole("link", { name: /Next\s*@santi020k\/site-brand/u }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("@santi020k/site-brand");
+});
+
 test("serves llms.txt, robots.txt, and branded 404 page", async ({ page }) => {
   const llms = await page.request.get("/llms.txt");
   expect(llms.status()).toBe(200);
-  expect(await llms.text()).toContain("Site by santi020k");
+  const llmsText = await llms.text();
+  expect(llmsText).toContain("Site by santi020k");
+  expect(llmsText).toContain("https://site.santi020k.com/packages/site-verify/");
 
   const notFound = await page.goto("/missing-route/");
   expect(notFound?.status()).toBe(404);
