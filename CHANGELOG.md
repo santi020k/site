@@ -1,8 +1,10 @@
 # Changelog
 
-All notable changes to `@santi020k/site-*` packages are documented here.
+Every `@santi020k/site-*` package keeps its own changelog, and all four share one version number:
 
-## 0.1.0
+- [`@santi020k/site-astro`](packages/site-astro/CHANGELOG.md)
+- [`@santi020k/site-feedback`](packages/site-feedback/CHANGELOG.md)
+- [`@santi020k/site-verify`](packages/site-verify/CHANGELOG.md)
+- [`@santi020k/site-brand`](packages/site-brand/CHANGELOG.md)
 
-- Initial public release of `@santi020k/site-astro`, `@santi020k/site-feedback`, `@santi020k/site-verify`, and `@santi020k/site-brand`.
-- Initial documentation website at `site.santi020k.com`, dogfooding all four workspace packages.
+Each [GitHub Release](https://github.com/santi020k/site/releases) collects the notes for one version.

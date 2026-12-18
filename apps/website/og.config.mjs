@@ -1,14 +1,19 @@
+import { readFileSync } from "node:fs";
 import { definePresetConfig } from "@santi020k/og/presets";
 import { homePage, packagesPage, privacyPage, quickstartPage, siteCatalog, siteName } from "./src/lib/seo.ts";
 
+// Every package shares one version, so the badge follows the released one.
+const packageManifest = "../../packages/site-astro/package.json";
+const { version } = JSON.parse(readFileSync(new URL(packageManifest, import.meta.url), "utf8"));
+
 export default definePresetConfig({
   cache: {
-    sources: ["og.config.mjs", "public/favicon.svg", "src/lib/seo.ts"],
+    sources: ["og.config.mjs", packageManifest, "public/favicon.svg", "src/lib/seo.ts"],
   },
   cards: [
     siteCatalog.card(homePage, {
       data: ({ title }) => ({
-        badge: "v0.1.0 · MIT",
+        badge: `v${version} · MIT`,
         description: "Shared Astro shell, Observatory feedback, static verification, and deterministic brand assets.",
         eyebrow: "Astro · Lumen UI · OG · Observatory",
         title,
