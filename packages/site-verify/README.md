@@ -19,11 +19,14 @@ const result = await auditBuiltSite({
   requiredRoutes: ["/", "/quickstart/", "/privacy/", "/404.html"],
   siteUrl: "https://site.santi020k.com",
   requireLlmsTxt: true, // default false
-  // requireRobotsTxt, requireSitemap, requireAppleTouchIcon default to true
+  // requireRobotsTxt, requireSitemap, requireAppleTouchIcon,
+  // checkLinks, and checkSitemapCoverage default to true
 });
 
 if (!result.ok) {
-  for (const { code, route, message } of result.findings) console.error(`[${code}] ${route}: ${message}`);
+  for (const { code, route, message } of result.findings) {
+    console.error(`[${code}] ${route}: ${message}`);
+  }
   process.exitCode = 1;
 }
 ```
@@ -32,22 +35,32 @@ Routes resolve to `dist/<route>/index.html` or `dist/<route>.html` (Astro's `dir
 HTML comments, `<script>`, `<style>`, `<template>`, and `<textarea>` contents are ignored, attribute order and
 quoting do not matter, and only `<head>` is used for `<title>` (inline SVG titles are fine).
 
-| Code                                                                                  | Applies to                   | Check                                                                                                                                                |
-| ------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `missing-robots-txt`, `missing-sitemap`, `missing-llms-txt`                           | site                         | `robots.txt`, `sitemap-index.xml`, `llms.txt` exist.                                                                                                 |
-| `missing-route-html`, `invalid-route`                                                 | route                        | The HTML file exists inside `distDir`.                                                                                                               |
-| `missing-lang`                                                                        | every page                   | `<html lang>` is not empty.                                                                                                                          |
-| `missing-title`, `duplicate-title`                                                    | every page                   | Exactly one non-empty `<title>` in `<head>`.                                                                                                         |
-| `missing-description`, `duplicate-description`                                        | every page                   | One non-empty `<meta name="description">`.                                                                                                           |
-| `invalid-h1-count`                                                                    | every page                   | Exactly one `<h1>`.                                                                                                                                  |
-| `duplicate-id`                                                                        | every page                   | Each `id` is unique.                                                                                                                                 |
-| `unsafe-blank-link`                                                                   | every page                   | `target="_blank"` links have `rel="noopener noreferrer"`.                                                                                            |
-| `404-missing-noindex`                                                                 | `/404`, `/404/`, `/404.html` | The page declares robots `noindex`.                                                                                                                  |
-| `missing-canonical`, `duplicate-canonical`, `invalid-canonical`, `canonical-mismatch` | indexable pages              | One absolute canonical URL on the `siteUrl` origin whose path matches the route (trailing slash and `.html` ignored; a `siteUrl` base path is kept). |
-| `missing-og-image`, `invalid-og-image`                                                | indexable pages              | `og:image` is an absolute http(s) URL.                                                                                                               |
-| `missing-apple-touch-icon`                                                            | indexable pages              | An `apple-touch-icon` link is present.                                                                                                               |
+| Code                                                                                  | Applies to                              | Check                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `missing-robots-txt`, `missing-sitemap`, `missing-llms-txt`                           | site                                    | `robots.txt`, `sitemap-index.xml`, `llms.txt` exist.                                                                                                                                                      |
+| `missing-route-html`, `invalid-route`                                                 | route                                   | The HTML file exists inside `distDir`.                                                                                                                                                                    |
+| `missing-lang`                                                                        | every page                              | `<html lang>` is not empty.                                                                                                                                                                               |
+| `missing-title`, `duplicate-title`                                                    | every page                              | Exactly one non-empty `<title>` in `<head>`.                                                                                                                                                              |
+| `missing-description`, `duplicate-description`                                        | every page                              | One non-empty `<meta name="description">`.                                                                                                                                                                |
+| `invalid-h1-count`                                                                    | every page                              | Exactly one `<h1>`.                                                                                                                                                                                       |
+| `duplicate-id`                                                                        | every page                              | Each `id` is unique.                                                                                                                                                                                      |
+| `unsafe-blank-link`                                                                   | every page                              | `target="_blank"` links have `rel="noopener noreferrer"`.                                                                                                                                                 |
+| `404-missing-noindex`                                                                 | `/404`, `/404/`, `/404.html`            | The page declares robots `noindex`.                                                                                                                                                                       |
+| `missing-canonical`, `duplicate-canonical`, `invalid-canonical`, `canonical-mismatch` | indexable pages                         | One absolute canonical URL on the `siteUrl` origin whose path matches the route (trailing slash and `.html` ignored; a `siteUrl` base path is kept).                                                      |
+| `missing-og-image`, `invalid-og-image`                                                | indexable pages                         | `og:image` is an absolute http(s) URL.                                                                                                                                                                    |
+| `missing-apple-touch-icon`                                                            | indexable pages                         | An `apple-touch-icon` link is present.                                                                                                                                                                    |
+| `missing-image-alt`                                                                   | every page                              | Every `<img>` has an `alt` attribute (`alt=""` marks a decorative image). Images with `aria-hidden="true"` or `role="presentation"` are skipped.                                                          |
+| `broken-link`, `invalid-link`                                                         | every page, `checkLinks`                | Internal `<a href>` and `<area href>` targets match a file in `distDir`, the way a static host resolves them: `/dir/` is `dir/index.html`, `/name` is `name/index.html`, `name.html`, or the file `name`. |
+| `broken-fragment`                                                                     | every page, `checkLinks`                | A link's `#fragment` matches an `id` (or `<a name>`) on the target page. `#top` and a bare `#` always pass.                                                                                               |
+| `missing-asset`                                                                       | every page, `checkLinks`                | Internal `<img src>` and `<link>` icons, manifests, stylesheets, and preloads match a file in `distDir`.                                                                                                  |
+| `missing-from-sitemap`, `noindex-in-sitemap`                                          | indexable pages, `checkSitemapCoverage` | `sitemap-index.xml` and the sitemaps it lists include every audited indexable route and no route that declares `noindex`.                                                                                 |
 
 Pages that declare robots `noindex` skip the indexable-only checks.
+
+Link checks only follow URLs on the `siteUrl` origin and inside its base path; other origins and schemes such as
+`mailto:` are never fetched. Each broken target is reported once per page, however often the page links to it, and
+findings keep the order of `requiredRoutes`. Set `checkLinks: false` or `checkSitemapCoverage: false` to skip those
+checks, for example while a sitemap is generated by a later step.
 
 ## `createStaticPreviewServer(rootDir)`
 

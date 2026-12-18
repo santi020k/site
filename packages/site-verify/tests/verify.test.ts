@@ -49,7 +49,14 @@ async function withDist(files: Record<string, string>, run: (dir: string) => Pro
 }
 
 async function codesFor(dir: string, routes: readonly string[]): Promise<string[]> {
-  const result = await auditBuiltSite({ distDir: dir, requiredRoutes: routes, siteUrl: SITE });
+  // These fixtures cover page metadata; link and sitemap checks have their own tests.
+  const result = await auditBuiltSite({
+    checkLinks: false,
+    checkSitemapCoverage: false,
+    distDir: dir,
+    requiredRoutes: routes,
+    siteUrl: SITE,
+  });
   assert.equal(result.ok, result.findings.length === 0);
   return result.findings.map((finding) => `${finding.route} ${finding.code}`).sort();
 }
@@ -79,6 +86,8 @@ describe("auditBuiltSite", () => {
       },
       async (dir) => {
         const result = await auditBuiltSite({
+          checkLinks: false,
+          checkSitemapCoverage: false,
           distDir: dir,
           requireLlmsTxt: true,
           requiredRoutes: ["/", "/404.html", "/blog/404-errors/", "/quickstart/", "/thanks/"],
@@ -176,9 +185,97 @@ describe("auditBuiltSite", () => {
 
   it("resolves canonical expectations under a siteUrl base path", async () => {
     await withDist({ "guide/index.html": page({ canonical: `${SITE}/docs/guide/` }) }, async (dir) => {
-      const result = await auditBuiltSite({ distDir: dir, requiredRoutes: ["/guide/"], siteUrl: `${SITE}/docs` });
+      const result = await auditBuiltSite({
+        checkSitemapCoverage: false,
+        distDir: dir,
+        requiredRoutes: ["/guide/"],
+        siteUrl: `${SITE}/docs`,
+      });
       assert.deepEqual(result.findings, []);
     });
+  });
+
+  it("checks internal links, fragments, assets, and image alt text without fetching external URLs", async () => {
+    const links = [
+      "/guide/",
+      "/guide/#install",
+      "guide",
+      `${SITE}/guide/`,
+      "/quickstart",
+      "/files/report.pdf",
+      "#top",
+      "#local",
+      "?tab=npm",
+      "https://example.com/missing/",
+      "mailto:hello@example.com",
+      "/gone/",
+      "/gone/",
+      "/guide/#missing",
+      "#nope",
+      "/%2e%2e/outside.html",
+      "/%E0%A4%A",
+    ];
+    await withDist(
+      {
+        "apple-touch-icon.png": "png",
+        "files/report.pdf": "%PDF-1.7",
+        "guide/index.html": page({ body: `<h1>Guide</h1><h2 id="install">Install</h2>`, canonical: `${SITE}/guide/` }),
+        "index.html": page({
+          body: `<h1 id="local">Demo</h1>
+            ${links.map((href) => `<a href="${href}">link</a>`).join("")}
+            <img src="/logo.png">
+            <img src="/logo.png" alt="" aria-hidden="true">
+            <img src="/missing.png" alt="">`,
+        }),
+        "logo.png": "png",
+        "quickstart.html": page({ canonical: `${SITE}/quickstart` }),
+      },
+      async (dir) => {
+        const result = await auditBuiltSite({
+          checkSitemapCoverage: false,
+          distDir: dir,
+          requiredRoutes: ["/"],
+          siteUrl: SITE,
+        });
+        assert.deepEqual(
+          result.findings.map(({ code, message }) => `${code}: ${message}`),
+          [
+            'missing-image-alt: Image /logo.png has no alt attribute; use alt="" if it is decorative',
+            "broken-link: Link /gone/ does not match a file in the dist directory",
+            "broken-fragment: Link /guide/#missing points to an id that is not on the target page",
+            "broken-fragment: Link #nope points to an id that is not on this page",
+            "broken-link: Link /%2e%2e/outside.html does not match a file in the dist directory",
+            "invalid-link: Reference /%E0%A4%A is not a valid URL",
+            "missing-asset: Asset /missing.png does not match a file in the dist directory",
+          ],
+        );
+      },
+    );
+  });
+
+  it("reports indexable pages missing from the sitemap and noindex pages listed in it", async () => {
+    await withDist(
+      {
+        "404.html": page({ canonical: null, robots: "noindex", title: "Not found" }),
+        "guide/index.html": page({ canonical: `${SITE}/guide/` }),
+        "index.html": page({}),
+        "sitemap-0.xml": `<?xml version="1.0"?><urlset><url><loc>${SITE}/</loc></url><url><loc> ${SITE}/thanks/ </loc></url></urlset>`,
+        "sitemap-index.xml": `<?xml version="1.0"?><sitemapindex><sitemap><loc>${SITE}/sitemap-0.xml</loc></sitemap></sitemapindex>`,
+        "thanks/index.html": page({ canonical: null, robots: "noindex", title: "Thanks" }),
+      },
+      async (dir) => {
+        const result = await auditBuiltSite({
+          checkLinks: false,
+          distDir: dir,
+          requiredRoutes: ["/", "/404.html", "/guide/", "/thanks/"],
+          siteUrl: SITE,
+        });
+        assert.deepEqual(
+          result.findings.map(({ code, route }) => `${route} ${code}`),
+          ["/guide/ missing-from-sitemap", "/thanks/ noindex-in-sitemap"],
+        );
+      },
+    );
   });
 });
 

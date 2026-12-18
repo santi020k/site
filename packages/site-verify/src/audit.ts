@@ -2,6 +2,16 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 export interface BuiltSiteAuditOptions {
+  /**
+   * Check that internal links, their `#fragment` targets, and referenced images, icons, stylesheets, and manifests
+   * exist in `distDir`. External URLs are never fetched. Default: true.
+   */
+  checkLinks?: boolean;
+  /**
+   * Check that `sitemap-index.xml` lists every audited indexable route and no `noindex` route. Runs only when the
+   * sitemap exists. Default: true.
+   */
+  checkSitemapCoverage?: boolean;
   distDir: string;
   requireAppleTouchIcon?: boolean;
   requireLlmsTxt?: boolean;
@@ -27,6 +37,28 @@ interface HtmlTag {
   attributes: Map<string, string>;
   name: string;
 }
+
+interface PageReference {
+  /** `link` must resolve to a page or file, and its fragment to an id; `asset` must resolve to a file. */
+  kind: "asset" | "link";
+  value: string;
+}
+
+interface AuditedPage {
+  ids: Set<string>;
+  indexable: boolean;
+  references: PageReference[];
+}
+
+const ASSET_LINK_TYPES = [
+  "apple-touch-icon",
+  "icon",
+  "manifest",
+  "mask-icon",
+  "modulepreload",
+  "preload",
+  "stylesheet",
+];
 
 async function fileExists(target: string): Promise<boolean> {
   const details = await stat(target).catch(() => null);
@@ -126,7 +158,7 @@ function auditPage(
   route: string,
   options: { requireAppleTouchIcon: boolean; siteUrl: URL },
   findings: AuditFinding[],
-): void {
+): AuditedPage {
   const add = (code: string, message: string) => findings.push({ code, message, route });
   const visible = stripInertMarkup(html);
   const { body, head } = splitDocument(visible);
@@ -190,6 +222,49 @@ function auditPage(
       );
     }
   }
+
+  for (const tag of allTags) {
+    if (tag.name !== "img" || tag.attributes.has("alt")) continue;
+    const role = tag.attributes.get("role")?.toLowerCase();
+    if (tag.attributes.get("aria-hidden") === "true" || role === "presentation" || role === "none") continue;
+    add(
+      "missing-image-alt",
+      `Image ${tag.attributes.get("src") ?? "(no src)"} has no alt attribute; use alt="" if it is decorative`,
+    );
+  }
+
+  return {
+    ids: idsOf(allTags),
+    indexable: !noindex && !isNotFoundRoute(route),
+    references: referencesOf(allTags),
+  };
+}
+
+function idsOf(tags: readonly HtmlTag[]): Set<string> {
+  const ids = new Set<string>();
+  for (const tag of tags) {
+    const id = tag.attributes.get("id");
+    if (id) ids.add(id);
+    const name = tag.name === "a" ? tag.attributes.get("name") : undefined;
+    if (name) ids.add(name);
+  }
+  return ids;
+}
+
+function referencesOf(tags: readonly HtmlTag[]): PageReference[] {
+  const references: PageReference[] = [];
+  for (const tag of tags) {
+    const href = tag.attributes.get("href");
+    if ((tag.name === "a" || tag.name === "area") && href !== undefined) {
+      references.push({ kind: "link", value: href });
+    } else if (tag.name === "img" && tag.attributes.get("src")) {
+      references.push({ kind: "asset", value: tag.attributes.get("src") ?? "" });
+    } else if (tag.name === "link" && href) {
+      const rel = tokens(tag.attributes.get("rel"));
+      if (ASSET_LINK_TYPES.some((name) => rel.has(name))) references.push({ kind: "asset", value: href });
+    }
+  }
+  return references;
 }
 
 function auditIndexableHead(
@@ -240,9 +315,151 @@ function auditIndexableHead(
   }
 }
 
+type ResolvedReference =
+  | { status: "external" }
+  | { status: "invalid" }
+  | { status: "missing"; pathname: string }
+  | { file: string; fragment: string; status: "found" };
+
+/**
+ * Maps a link to a file in `distDir`, the way a static host does: `/dir/` serves `dir/index.html`, and `/name`
+ * serves `name/index.html`, `name.html`, or the file `name`. Other origins, paths outside the `siteUrl` base, and
+ * non-http(s) schemes such as `mailto:` are external and never fetched.
+ */
+async function resolveReference(
+  distDir: string,
+  siteUrl: URL,
+  pageUrl: URL,
+  value: string,
+): Promise<ResolvedReference> {
+  let url: URL;
+  let relative: string;
+  let fragment: string;
+  try {
+    url = new URL(value.trim(), pageUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return { status: "external" };
+    if (url.origin !== siteUrl.origin || !url.pathname.startsWith(siteUrl.pathname)) return { status: "external" };
+    relative = decodeURIComponent(url.pathname.slice(siteUrl.pathname.length));
+    fragment = decodeURIComponent(url.hash.slice(1));
+  } catch {
+    return { status: "invalid" };
+  }
+
+  const candidates =
+    relative === "" || relative.endsWith("/")
+      ? [path.join(distDir, relative, "index.html")]
+      : [
+          path.join(distDir, relative),
+          path.join(distDir, relative, "index.html"),
+          path.join(distDir, `${relative}.html`),
+        ];
+  for (const candidate of candidates) {
+    if (isInside(distDir, candidate) && (await fileExists(candidate))) {
+      return { file: candidate, fragment, status: "found" };
+    }
+  }
+  return { pathname: url.pathname, status: "missing" };
+}
+
+async function auditReferences(
+  pages: ReadonlyMap<string, { audited: AuditedPage; file: string }>,
+  distDir: string,
+  siteUrl: URL,
+  findings: AuditFinding[],
+): Promise<void> {
+  const idsByFile = new Map<string, Promise<Set<string>>>();
+  for (const { audited, file } of pages.values()) idsByFile.set(file, Promise.resolve(audited.ids));
+  const idsFor = (file: string): Promise<Set<string>> => {
+    let ids = idsByFile.get(file);
+    if (!ids) {
+      ids = readFile(file, "utf8").then((html) => idsOf(parseTags(stripInertMarkup(html))));
+      idsByFile.set(file, ids);
+    }
+    return ids;
+  };
+
+  const checks = [...pages].map(async ([route, { audited }]) => {
+    const pageUrl = new URL(route.replace(/^\/+/u, ""), siteUrl);
+    const pageFindings: AuditFinding[] = [];
+    const reported = new Set<string>();
+    const add = (code: string, value: string, message: string) => {
+      if (reported.has(`${code} ${value}`)) return;
+      reported.add(`${code} ${value}`);
+      pageFindings.push({ code, message, route });
+    };
+
+    for (const { kind, value } of audited.references) {
+      const trimmed = value.trim();
+      if (trimmed === "" || trimmed === "#") continue;
+      if (kind === "link" && trimmed.startsWith("#")) {
+        const id = safeDecode(trimmed.slice(1));
+        if (id === undefined) add("invalid-link", value, `Link ${value} has malformed percent-encoding`);
+        else if (id.toLowerCase() !== "top" && !audited.ids.has(id)) {
+          add("broken-fragment", value, `Link ${value} points to an id that is not on this page`);
+        }
+        continue;
+      }
+
+      const target = await resolveReference(distDir, siteUrl, pageUrl, trimmed);
+      if (target.status === "invalid") {
+        add("invalid-link", value, `Reference ${value} is not a valid URL`);
+      } else if (target.status === "missing") {
+        add(
+          kind === "asset" ? "missing-asset" : "broken-link",
+          value,
+          `${kind === "asset" ? "Asset" : "Link"} ${value} does not match a file in the dist directory`,
+        );
+      } else if (
+        target.status === "found" &&
+        kind === "link" &&
+        target.fragment &&
+        target.fragment.toLowerCase() !== "top" &&
+        target.file.endsWith(".html") &&
+        !(await idsFor(target.file)).has(target.fragment)
+      ) {
+        add("broken-fragment", value, `Link ${value} points to an id that is not on the target page`);
+      }
+    }
+    return pageFindings;
+  });
+  // Pages are checked in parallel; their findings keep the route order.
+  for (const pageFindings of await Promise.all(checks)) findings.push(...pageFindings);
+}
+
+function safeDecode(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+}
+
+function sitemapLocations(xml: string): string[] {
+  return Array.from(xml.matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/giu), (match) => decodeEntities(match[1] ?? ""));
+}
+
+/** Reads `sitemap-index.xml` and the sitemaps it lists from `distDir`, and returns the page URLs they contain. */
+async function readSitemapPaths(distDir: string, siteUrl: URL): Promise<Set<string>> {
+  const index = await readFile(path.join(distDir, "sitemap-index.xml"), "utf8");
+  const paths = new Set<string>();
+  const sitemaps = await Promise.all(
+    sitemapLocations(index).map(async (location) => {
+      const url = absoluteHttpUrl(location);
+      if (!url || url.origin !== siteUrl.origin || !url.pathname.startsWith(siteUrl.pathname)) return "";
+      const file = path.join(distDir, safeDecode(url.pathname.slice(siteUrl.pathname.length)) ?? "");
+      return isInside(distDir, file) && (await fileExists(file)) ? readFile(file, "utf8") : "";
+    }),
+  );
+  for (const location of sitemaps.flatMap((xml) => sitemapLocations(xml))) {
+    const url = absoluteHttpUrl(location);
+    if (url && url.origin === siteUrl.origin) paths.add(comparablePath(url.pathname));
+  }
+  return paths;
+}
+
 /**
  * Audits a built static site. Pages declaring `robots` `noindex` (and 404 routes, which must declare it)
- * skip the indexable-only checks: canonical URL, og:image, and apple-touch-icon.
+ * skip the indexable-only checks: canonical URL, og:image, apple-touch-icon, and sitemap listing.
  */
 export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<BuiltSiteAuditResult> {
   const findings: AuditFinding[] = [];
@@ -250,6 +467,7 @@ export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<Bu
   // A trailing slash keeps any base path (e.g. `/docs/`) when resolving routes against siteUrl.
   const siteUrl = new URL(options.siteUrl.endsWith("/") ? options.siteUrl : `${options.siteUrl}/`);
   const pageOptions = { requireAppleTouchIcon: options.requireAppleTouchIcon !== false, siteUrl };
+  const pages = new Map<string, { audited: AuditedPage; file: string }>();
 
   if (options.requireRobotsTxt !== false && !(await fileExists(path.join(distDir, "robots.txt")))) {
     findings.push({ code: "missing-robots-txt", message: "Missing robots.txt in dist output", route: "/robots.txt" });
@@ -288,7 +506,26 @@ export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<Bu
       continue;
     }
 
-    auditPage(await readFile(filePath, "utf8"), route, pageOptions, findings);
+    pages.set(route, {
+      audited: auditPage(await readFile(filePath, "utf8"), route, pageOptions, findings),
+      file: filePath,
+    });
+  }
+
+  if (options.checkLinks !== false) {
+    await auditReferences(pages, distDir, siteUrl, findings);
+  }
+
+  if (options.checkSitemapCoverage !== false && (await fileExists(path.join(distDir, "sitemap-index.xml")))) {
+    const listed = await readSitemapPaths(distDir, siteUrl);
+    for (const [route, { audited }] of pages) {
+      const expected = comparablePath(new URL(route.replace(/^\/+/u, ""), siteUrl).pathname);
+      if (audited.indexable && !listed.has(expected)) {
+        findings.push({ code: "missing-from-sitemap", message: "Indexable page is not listed in the sitemap", route });
+      } else if (!audited.indexable && !isNotFoundRoute(route) && listed.has(expected)) {
+        findings.push({ code: "noindex-in-sitemap", message: "The sitemap lists a page that declares noindex", route });
+      }
+    }
   }
 
   return {
