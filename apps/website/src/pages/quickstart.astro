@@ -95,8 +95,9 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
 
     <h2>6. Run light and dark accessibility contracts</h2>
     <p>
-      Serve <code>dist</code> the way production does, then check every route in both color schemes for axe-core
-      violations, horizontal overflow, and a single <code>h1</code>. Run it in a phone project too.
+      Serve <code>dist</code> the way production does, including the headers in <code>_headers</code>, then check
+      every route in both color schemes for axe-core violations, horizontal overflow, a single <code>h1</code>, and
+      console errors such as a blocked inline script. Run it in a phone project too.
     </p>
     <div data-lumen-preset="default" data-lumen-scheme="dark">
       <CodeTabs

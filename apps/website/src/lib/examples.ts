@@ -168,7 +168,8 @@ export default defineConfig({
   {
     code: `import { createStaticPreviewServer } from "@santi020k/site-verify";
 
-// Serves dist like a static host, with 404.html for missing routes, and never reads outside it.
+// Serves dist like Cloudflare static assets: 404.html for missing routes, the headers from
+// dist/_headers (your production CSP included), and never a file outside dist.
 createStaticPreviewServer("dist").listen(4398, "127.0.0.1");`,
     label: "scripts/serve-static.mjs",
     language: "javascript",
@@ -193,6 +194,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(report.hasHorizontalOverflow, route).toBe(false);
       expect(report.h1Count, route).toBe(1);
       expect(report.violations, route).toEqual([]);
+      // Script errors and Content-Security-Policy violations while the route loaded.
+      expect(report.consoleErrors, route).toEqual([]);
     }
   });
 }`,

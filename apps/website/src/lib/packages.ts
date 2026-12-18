@@ -53,8 +53,8 @@ export const sitePackages: readonly SitePackageSummary[] = [
   },
   {
     description:
-      "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist safely, and run Playwright and axe-core contracts.",
-    exports: ["auditBuiltSite", "createStaticPreviewServer", "runRouteContract"],
+      "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist with its _headers, and run Playwright contracts.",
+    exports: ["auditBuiltSite", "createStaticPreviewServer", "runRouteContract", "parseHeadersFile", "resolveHeaders"],
     name: "@santi020k/site-verify",
     replaces: "Copy-pasted serve-static.mjs, website-artifact.mjs, validate-website-seo.mjs, and Playwright axe loops",
     runtime: "Node.js 22 and Playwright",

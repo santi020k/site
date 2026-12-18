@@ -48,9 +48,20 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(report.hasHorizontalOverflow, `Overflow on ${route} (${colorScheme})`).toBe(false);
       expect(report.h1Count, `Single H1 on ${route}`).toBe(1);
       expect(report.violations, `Violations on ${route} (${colorScheme})`).toEqual([]);
+      // The preview server applies public/_headers, so a CSP that blocks the theme script fails here.
+      expect(report.consoleErrors, `Console errors on ${route} (${colorScheme})`).toEqual([]);
     }
   });
 }
+
+test("serves the production security headers from public/_headers", async ({ request }) => {
+  const page = await request.get("/quickstart/");
+  expect(page.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(page.headers()["x-frame-options"]).toBe("DENY");
+
+  const hidden = await request.get("/_headers");
+  expect(hidden.status()).toBe(404);
+});
 
 test("opens each package guide from the package index", async ({ page }) => {
   await page.goto("/packages/");

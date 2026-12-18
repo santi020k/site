@@ -32,12 +32,12 @@ shell and keeps only its own brand palette, copy, and product demos.
 
 ## Packages
 
-| Package                                                        | Responsibility                                                                                                                                                                |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@santi020k/site-astro`](packages/site-astro/README.md)       | `santiSite()` Astro integration, Lumen Rolldown chunking, `SiteDocument` and `LegalShell` layouts, the `scrollableTables()` Markdown plugin, and SEO/i18n/`llms.txt` helpers. |
-| [`@santi020k/site-feedback`](packages/site-feedback/README.md) | Typed Observatory feedback API client plus local Vite dev middleware for offline board testing.                                                                               |
-| [`@santi020k/site-verify`](packages/site-verify/README.md)     | Built-HTML auditor for metadata, internal links and fragments, assets, image `alt`, and sitemap coverage; static preview server; Playwright + axe-core contract helper.       |
-| [`@santi020k/site-brand`](packages/site-brand/README.md)       | Deterministic `mask-icon.svg`, `maskable-icon.svg`, `apple-touch-icon.png`, and light/dark README hero SVGs.                                                                  |
+| Package                                                        | Responsibility                                                                                                                                                                           |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@santi020k/site-astro`](packages/site-astro/README.md)       | `santiSite()` Astro integration, Lumen Rolldown chunking, `SiteDocument` and `LegalShell` layouts, the `scrollableTables()` Markdown plugin, and SEO/i18n/`llms.txt` helpers.            |
+| [`@santi020k/site-feedback`](packages/site-feedback/README.md) | Typed Observatory feedback API client plus local Vite dev middleware for offline board testing.                                                                                          |
+| [`@santi020k/site-verify`](packages/site-verify/README.md)     | Built-HTML auditor for metadata, internal links and fragments, assets, image `alt`, and sitemap coverage; preview server that applies `_headers`; Playwright + axe-core contract helper. |
+| [`@santi020k/site-brand`](packages/site-brand/README.md)       | Deterministic `mask-icon.svg`, `maskable-icon.svg`, `apple-touch-icon.png`, and light/dark README hero SVGs.                                                                             |
 
 All four packages share one fixed version number. The repository's own documentation website (`apps/website`,
 `site.santi020k.com`) dogfoods all four packages directly, and renders each package README as a guide page at

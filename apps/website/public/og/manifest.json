@@ -10,8 +10,8 @@
           "height": 630,
           "output": "home.webp",
           "primary": true,
-          "url": "/og/home.webp?v=6d1f256c65f5",
-          "version": "6d1f256c65f5",
+          "url": "/og/home.webp?v=88a7e2b39db6",
+          "version": "88a7e2b39db6",
           "width": 1200
         }
       ],
@@ -31,8 +31,8 @@
           "height": 630,
           "output": "quickstart.webp",
           "primary": true,
-          "url": "/og/quickstart.webp?v=3102dcee67e2",
-          "version": "3102dcee67e2",
+          "url": "/og/quickstart.webp?v=8132e716a7c6",
+          "version": "8132e716a7c6",
           "width": 1200
         }
       ],
@@ -51,8 +51,8 @@
           "height": 630,
           "output": "packages.webp",
           "primary": true,
-          "url": "/og/packages.webp?v=2c925f349439",
-          "version": "2c925f349439",
+          "url": "/og/packages.webp?v=973f157b3e40",
+          "version": "973f157b3e40",
           "width": 1200
         }
       ],
@@ -71,8 +71,8 @@
           "height": 630,
           "output": "package-site-astro.webp",
           "primary": true,
-          "url": "/og/package-site-astro.webp?v=9ffd6f06a8b7",
-          "version": "9ffd6f06a8b7",
+          "url": "/og/package-site-astro.webp?v=5b6690f7fdc9",
+          "version": "5b6690f7fdc9",
           "width": 1200
         }
       ],
@@ -92,8 +92,8 @@
           "height": 630,
           "output": "package-site-feedback.webp",
           "primary": true,
-          "url": "/og/package-site-feedback.webp?v=c9dff9f54620",
-          "version": "c9dff9f54620",
+          "url": "/og/package-site-feedback.webp?v=018ec1204954",
+          "version": "018ec1204954",
           "width": 1200
         }
       ],
@@ -106,15 +106,15 @@
     },
     "/packages/site-verify/": {
       "alt": "@santi020k/site-verify — verification package for Astro sites",
-      "description": "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist safely, and run Playwright and axe-core contracts.",
+      "description": "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist with its _headers, and run Playwright contracts.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "package-site-verify.webp",
           "primary": true,
-          "url": "/og/package-site-verify.webp?v=f5db98032939",
-          "version": "f5db98032939",
+          "url": "/og/package-site-verify.webp?v=5f9edbaaac68",
+          "version": "5f9edbaaac68",
           "width": 1200
         }
       ],
@@ -134,8 +134,8 @@
           "height": 630,
           "output": "package-site-brand.webp",
           "primary": true,
-          "url": "/og/package-site-brand.webp?v=2592ccf3e4d4",
-          "version": "2592ccf3e4d4",
+          "url": "/og/package-site-brand.webp?v=beccdbfbd3af",
+          "version": "beccdbfbd3af",
           "width": 1200
         }
       ],
@@ -155,8 +155,8 @@
           "height": 630,
           "output": "privacy.webp",
           "primary": true,
-          "url": "/og/privacy.webp?v=dcdf8727042d",
-          "version": "dcdf8727042d",
+          "url": "/og/privacy.webp?v=db7d4dd4796e",
+          "version": "db7d4dd4796e",
           "width": 1200
         }
       ],
