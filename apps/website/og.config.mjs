@@ -3,7 +3,7 @@ import { homePage, packagesPage, privacyPage, quickstartPage, siteCatalog, siteN
 
 export default definePresetConfig({
   cache: {
-    sources: ["public/favicon.svg", "src/lib/seo.ts"],
+    sources: ["og.config.mjs", "public/favicon.svg", "src/lib/seo.ts"],
   },
   cards: [
     siteCatalog.card(homePage, {

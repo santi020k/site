@@ -212,7 +212,7 @@ body {
 .package-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .package-card {
@@ -391,6 +391,10 @@ body {
 
 @media (max-width: 56rem) {
   .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .package-grid {
     grid-template-columns: 1fr;
   }
 
