@@ -1,5 +1,11 @@
 # @santi020k/site-verify
 
+## 0.4.0
+
+### Minor Changes
+
+- The preview server applies `dist/_headers` with Cloudflare's rules and never serves `_headers` or `_redirects`, so Playwright runs under the production Content-Security-Policy. `runRouteContract` reports `consoleErrors` (console errors, uncaught exceptions, and CSP violations), `auditBuiltSite` reports `invalid-headers-file`, and `parseHeadersFile` and `resolveHeaders` are exported. ([e16fa9b](https://github.com/santi020k/site/commit/e16fa9bfca973ea42f39f1598453fe98ec8c4317))
+
 ## 0.3.0
 
 ### Minor Changes

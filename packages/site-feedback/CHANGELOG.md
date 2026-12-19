@@ -1,5 +1,9 @@
 # @santi020k/site-feedback
 
+## 0.4.0
+
+- Released with its version group.
+
 ## 0.3.0
 
 - Released with its version group.
