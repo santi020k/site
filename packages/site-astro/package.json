@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/site-astro",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Shared Astro integration, Lumen Rolldown chunking, SEO/i18n/llms.txt helpers, and reusable document/legal shell components.",
   "homepage": "https://site.santi020k.com",
   "bugs": {

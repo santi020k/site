@@ -1,5 +1,11 @@
 # @santi020k/site-astro
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependency: @santi020k/site-feedback@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

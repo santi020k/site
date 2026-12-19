@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/site-feedback",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Typed Observatory feedback API client and local Vite dev middleware for Santiago-owned product websites.",
   "homepage": "https://site.santi020k.com",
   "bugs": {
