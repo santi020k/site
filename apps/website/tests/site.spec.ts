@@ -48,10 +48,16 @@ test("provides a local installation path for every package guide", async ({ page
     expect(html).not.toContain("www.npmjs.com/package/@santi020k/site");
     expect(html).not.toMatch(/pnpm add (?:-D )?@santi020k\/site/u);
   }
+  await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/quickstart/#install");
   await expect(page.locator("h2#install")).toBeVisible();
+  const build = page.locator('[role="tabpanel"]:visible').filter({ hasText: "pnpm run pack:local" });
+  await expect(build.locator("pre")).toBeVisible();
+  expect(await build.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   await page.getByRole("tab", { name: "2. Install" }).click();
   const commands = page.locator('[role="tabpanel"]:visible').filter({ hasText: "npm install" });
+  await expect(commands.locator("pre")).toBeVisible();
+  expect(await commands.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   for (const name of sitePackages.map(({ slug }) => slug)) {
     await expect(commands).toContainText(`santi020k-${name}.tgz`);
   }
