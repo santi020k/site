@@ -5,9 +5,7 @@ duplicated Playwright accessibility assertions.
 
 ## Install
 
-```sh
-pnpm add -D @santi020k/site-verify
-```
+[Build the local packages](https://site.santi020k.com/quickstart/#install) and install `@santi020k/site-verify` as a development dependency.
 
 ## `auditBuiltSite(options)`
 

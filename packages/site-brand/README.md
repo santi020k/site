@@ -4,9 +4,7 @@ Deterministic brand asset derivation for product websites and GitHub READMEs.
 
 ## Install
 
-```sh
-pnpm add -D @santi020k/site-brand
-```
+[Build the local packages](https://site.santi020k.com/quickstart/#install) and install `@santi020k/site-brand` as a development dependency.
 
 `writeIconSet` renders the PNG with [`sharp`](https://sharp.pixelplumbing.com/), a dependency that ships prebuilt
 native binaries for macOS, Linux, and Windows through optional dependencies. Make sure your install keeps optional

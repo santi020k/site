@@ -33,6 +33,16 @@ a {
   padding-block: clamp(2.25rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem);
 }
 
+:where(.table-scroll[role="region"]) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:where(.table-scroll[role="region"]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .santi-legal-shell {
   max-width: 72ch;
 }

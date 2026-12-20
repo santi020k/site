@@ -154,20 +154,29 @@ function validateSubmission(input: {
   return undefined;
 }
 
+function parseVote({ hasVoted, voteCount }: Record<string, unknown>): ToggleVoteResult | undefined {
+  // Observatory's SQLite expression can return 0 or 1 when the board is reloaded.
+  if (typeof hasVoted !== "boolean" && hasVoted !== 0 && hasVoted !== 1) return undefined;
+  if (typeof voteCount !== "number" || !Number.isSafeInteger(voteCount) || voteCount < 0) return undefined;
+  return { hasVoted: hasVoted === true || hasVoted === 1, voteCount };
+}
+
 function toPublicItem(value: unknown): PublicFeedbackItem | undefined {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.title !== "string") return undefined;
   if (!isFeedbackStatus(value.status)) return undefined;
+  const vote = parseVote(value);
+  if (!vote) return undefined;
   const createdAt = typeof value.createdAt === "string" ? value.createdAt : "";
   return {
     createdAt,
     description: typeof value.description === "string" ? value.description : "",
-    hasVoted: value.hasVoted === true,
+    hasVoted: vote.hasVoted,
     id: value.id,
     locale: typeof value.locale === "string" ? value.locale : "",
     status: value.status,
     title: value.title,
     updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : createdAt,
-    voteCount: typeof value.voteCount === "number" && Number.isFinite(value.voteCount) ? value.voteCount : 0,
+    voteCount: vote.voteCount,
   };
 }
 
@@ -352,8 +361,9 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
         method: "POST",
         signal: requestOptions.signal,
       });
-      if (typeof data.hasVoted !== "boolean" || typeof data.voteCount !== "number") throw invalidResponse("vote", 200);
-      return { hasVoted: data.hasVoted, voteCount: data.voteCount };
+      const vote = parseVote(data);
+      if (!vote) throw invalidResponse("vote", 200);
+      return vote;
     },
   };
 }

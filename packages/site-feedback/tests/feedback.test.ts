@@ -134,6 +134,47 @@ describe("createObservatoryFeedbackClient", () => {
     assert.equal(requests[2]?.headers.get("x-feedback-voter"), VOTER);
   });
 
+  it("keeps the same vote state when Observatory returns SQLite flags or JSON booleans", async () => {
+    for (const flag of [0, 1, false, true]) {
+      const vote = { hasVoted: flag, voteCount: flag ? 1 : 0 };
+      const expected = { hasVoted: Boolean(flag), voteCount: vote.voteCount };
+      const { fetcher } = recordingFetcher(({ method }) =>
+        Response.json({ data: method === "GET" ? { items: [{ ...IDEA, ...vote }] } : vote }),
+      );
+      const client = createObservatoryFeedbackClient({
+        apiBaseUrl: "",
+        fetcher,
+        projectSlug: "coolstead",
+        voterToken: VOTER,
+      });
+      assert.deepEqual(await client.toggleVote(IDEA.id), expected);
+      assert.deepEqual(await client.listPublicIdeas(), [{ ...IDEA, ...expected }]);
+    }
+  });
+
+  it("skips ideas with malformed voting data and rejects invalid vote receipts", async () => {
+    const malformed = [
+      ...[2, "0", null, undefined].map((hasVoted) => ({ hasVoted, voteCount: 1 })),
+      ...[-1, 0.5, Number.MAX_SAFE_INTEGER + 1, "7", null, undefined].map((voteCount) => ({
+        hasVoted: true,
+        voteCount,
+      })),
+    ];
+    for (const vote of malformed) {
+      const { fetcher } = recordingFetcher(({ method }) =>
+        Response.json({ data: method === "GET" ? { items: [IDEA, { ...IDEA, ...vote }] } : vote }),
+      );
+      const client = createObservatoryFeedbackClient({
+        apiBaseUrl: "",
+        fetcher,
+        projectSlug: "coolstead",
+        voterToken: VOTER,
+      });
+      assert.deepEqual(await client.listPublicIdeas(), [IDEA]);
+      await rejectsWithCode(client.toggleVote(IDEA.id), "INVALID_RESPONSE", 200);
+    }
+  });
+
   it("supports same-origin base URLs and omits invalid voter tokens from list requests", async () => {
     const { fetcher, requests } = recordingFetcher(() => Response.json({ data: { items: [] } }));
     const client = createObservatoryFeedbackClient({
@@ -341,6 +382,14 @@ describe("createLocalFeedbackVitePlugin", () => {
     assert.deepEqual(await client.toggleVote("newer"), { hasVoted: true, voteCount: 2 });
     const afterVote = await client.listPublicIdeas({ sort: "new" });
     assert.equal(afterVote[0]?.hasVoted, true);
+    const other = createObservatoryFeedbackClient({
+      apiBaseUrl: origin,
+      projectSlug: "coolstead",
+      voterToken: `${VOTER}-other`,
+    });
+    const [sameIdea] = await other.listPublicIdeas({ status: "under_review" });
+    assert.equal(sameIdea?.hasVoted, false);
+    assert.equal(sameIdea?.voteCount, 2);
     assert.deepEqual(await client.toggleVote("newer"), { hasVoted: false, voteCount: 1 });
     await rejectsWithCode(client.toggleVote("missing"), "FEEDBACK_NOT_FOUND", 404);
 
@@ -364,6 +413,23 @@ describe("createLocalFeedbackVitePlugin", () => {
       "INVALID_LOCALE",
       400,
     );
+  });
+
+  it("keeps bug reports and messages off the public board", async () => {
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: origin, projectSlug: "coolstead" });
+    const publicIdeas = await client.listPublicIdeas();
+    for (const type of ["bug", "message"] as const) {
+      const receipt = await client.submitFeedback({
+        description: "I need help exporting data from the dashboard.",
+        email: "person@example.com",
+        locale: "en",
+        title: "Export issue",
+        type,
+      });
+      assert.equal(receipt.isPrivate, true);
+      assert.equal(receipt.moderationStatus, "pending");
+    }
+    assert.deepEqual(await client.listPublicIdeas(), publicIdeas);
   });
 
   it("rejects invalid bodies, missing voters, and leaves other routes to the next middleware", async () => {
