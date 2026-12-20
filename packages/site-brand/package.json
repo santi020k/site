@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/site-brand",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Deterministic favicon/maskable/apple-touch-icon derivation and README hero SVG generators for Santiago-owned repositories.",
   "homepage": "https://site.santi020k.com",
   "bugs": {

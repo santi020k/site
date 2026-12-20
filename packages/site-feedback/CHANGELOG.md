@@ -1,5 +1,11 @@
 # @santi020k/site-feedback
 
+## 0.4.0
+
+### Patch Changes
+
+- Keep votes visible after a board reload when Observatory returns a numeric vote flag. Skip ideas with malformed vote data and reject invalid vote responses with `INVALID_RESPONSE`. ([#4](https://github.com/santi020k/site/pull/4))
+
 ## 0.3.0
 
 - Released with its version group.

@@ -1,5 +1,13 @@
 # @santi020k/site-astro
 
+## 0.4.0
+
+### Patch Changes
+
+- Let wide Markdown tables scroll inside the page with visible keyboard focus in `SiteDocument`. Repeated headings now produce distinct default labels for each table. ([#4](https://github.com/santi020k/site/pull/4))
+
+- Updated dependency: @santi020k/site-feedback@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
