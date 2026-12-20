@@ -135,6 +135,10 @@ export default defineConfig({
 `SiteDocument.astro` includes the horizontal scrolling and keyboard focus styles. For a custom layout, import
 `@santi020k/site-astro/styles/shell.css` or set `overflow-x: auto` on `.table-scroll` and style its focus outline.
 
+When migrating a guide, remove `display: block` and `overflow-x: auto` from the table itself. Those rules can
+trap scrolling inside the table while focus stays on its wrapper. In a narrow viewport, tab to a wide table and
+press the right arrow. The contents should move sideways while the rest of the page stays still.
+
 Each table becomes `<div class="table-scroll" role="region" tabindex="0" aria-label="…">`. The label is the text of
 the nearest heading above it plus `(table)`, then `(table 2)` for a second table under the same heading text,
 even if that heading repeats in a later section. Tables before the first heading use `Table <n>`. A custom

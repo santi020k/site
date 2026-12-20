@@ -99,6 +99,19 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 
+  test(`wide guide tables scroll by keyboard in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/packages/site-verify/");
+    const table = page.getByRole("region", { name: "auditBuiltSite(options) (table)" });
+    await table.focus();
+    await table.press("ArrowRight");
+    await expect(table).toBeFocused();
+    await expect(table).toHaveCSS("outline-style", "solid");
+    await expect.poll(() => table.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+  });
+
   for (const route of routes) {
     test(`${route} meets accessibility and layout contracts in ${colorScheme} mode`, async ({ page }) => {
       const report = await runRouteContract({
