@@ -131,6 +131,34 @@ function isValidVoterToken(token: string | undefined): token is string {
   return token !== undefined && token.length >= MIN_VOTER_TOKEN_LENGTH && token.length <= MAX_VOTER_TOKEN_LENGTH;
 }
 
+/**
+ * Create once per board and pass the returned function as voterToken. Storage is
+ * opened only on a board read or vote. A blocked read or write keeps the same
+ * anonymous token in memory for the lifetime of this provider.
+ */
+export function createBrowserVoterToken(
+  storageKey: string,
+  getStorage: () => Pick<Storage, "getItem" | "setItem"> = () => globalThis.localStorage,
+): () => string {
+  if (!storageKey.trim()) throw new TypeError("A voter storage key is required");
+  let fallback: string | undefined;
+  return () => {
+    if (fallback !== undefined) return fallback;
+    let created: string | undefined;
+    try {
+      const storage = getStorage();
+      const stored = storage.getItem(storageKey)?.trim();
+      if (isValidVoterToken(stored) && /^[!-~]+$/u.test(stored)) return stored;
+      created = globalThis.crypto.randomUUID();
+      storage.setItem(storageKey, created);
+      return created;
+    } catch {
+      fallback = created ?? globalThis.crypto.randomUUID();
+      return fallback;
+    }
+  };
+}
+
 /** Returns an error message when the submission breaks Observatory's `createFeedbackSchema` limits. */
 function validateSubmission(input: {
   description?: unknown;
@@ -290,14 +318,22 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
     getProjectConfig: async (requestOptions = {}) => {
       const data = await request("/config", { method: "GET", signal: requestOptions.signal });
       const project = data.project;
-      if (!isRecord(project) || typeof project.slug !== "string") throw invalidResponse("config", 200);
+      if (
+        !isRecord(project) ||
+        project.slug !== options.projectSlug ||
+        typeof project.turnstileEnabled !== "boolean" ||
+        (project.turnstileSiteKey != null && typeof project.turnstileSiteKey !== "string") ||
+        (project.turnstileEnabled && !project.turnstileSiteKey?.trim())
+      ) {
+        throw invalidResponse("config", 200);
+      }
       return {
         displayName: typeof project.displayName === "string" ? project.displayName : project.slug,
         locales: Array.isArray(project.locales)
           ? project.locales.filter((locale): locale is string => typeof locale === "string")
           : [],
         slug: project.slug,
-        turnstileEnabled: project.turnstileEnabled === true,
+        turnstileEnabled: project.turnstileEnabled,
         turnstileSiteKey: typeof project.turnstileSiteKey === "string" ? project.turnstileSiteKey : null,
       };
     },
