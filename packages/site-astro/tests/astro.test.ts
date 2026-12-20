@@ -255,4 +255,13 @@ describe("scrollableTables", () => {
       ["Data 1", "Rate-limit stores 2", "Rate-limit stores 3"],
     );
   });
+
+  it("distinguishes repeated section names even when subsequent headings use different markup", async () => {
+    const source = `${markdown}\n## Examples\n\n## Rate-limit  stores\n\n| d |\n| - |\n| 4 |\n`;
+    const { html } = await markdownToHtml(source, { features: { gfm: true }, hastPlugins: [scrollableTables()] });
+    assert.deepEqual(
+      Array.from(html.matchAll(/aria-label="([^"]*)"/gu), (match) => match[1]),
+      ["Table 1", "Rate-limit stores (table)", "Rate-limit stores (table 2)", "Rate-limit stores (table 3)"],
+    );
+  });
 });

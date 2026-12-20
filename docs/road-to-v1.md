@@ -15,12 +15,21 @@ Leave that tag intact. Use the reviewed 0.4.0 merge for the first publication.
 
 1. In a clean checkout of that merge, run `quality release check`, `pnpm check` and
    `quality release publish --dry-run`. Confirm all four versions agree and the proposed tag is absent.
-2. Run `pnpm --filter './packages/*' pack --pack-destination "$out"` with `out` set to a new absolute
-   directory outside the workspace. Install all four tarballs together in a fresh Astro 7 project with
-   Lumen UI 6 and OG 2. Build the quickstart and check that the shell resolves the matching feedback package.
+2. Run `pnpm run check:consumer`. It builds and packs the four packages, then uses npm to install the
+   tarballs in a temporary Astro project with the website's versions of Astro, Lumen UI and OG.
+   It checks the documented exports and feedback dependency, generates icons, builds the document and
+   legal shells and audits the output. npm needs registry access for any uncached dependencies.
 3. Follow [Releasing](../CONTRIBUTING.md#releasing) for the first owner publication and trusted publishing.
    If interrupted, check which versions npm serves, finish only the missing ones from the same commit and
    rerun its Release workflow. Verify the tag points to that commit and repeat the install from npm.
+
+### Before switching the guides to npm
+
+Run `pnpm run pack:local` to create the same files that the isolated install uses. Copy the versioned
+tarballs into a fresh project using both quickstart tabs and run `npm ci` with its new lockfile.
+After every package is available at the same version, repeat the install from the registry. Only then
+add npm links and registry commands to the guides, metadata and browser checks. Keep the local path
+for testing changes before publication.
 
 ## 0.5.0 · Pilot on two sites
 

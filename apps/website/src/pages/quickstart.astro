@@ -1,5 +1,6 @@
 ---
 import { CodeTabs } from "@santi020k/lumen-astro";
+import workspace from "../../../../package.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { auditItems, configItems, iconItems, installItems, layoutItems, testItems } from "../lib/examples";
 import { quickstartPage, quickstartStructuredData } from "../lib/seo";
@@ -14,10 +15,17 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
       Once the layout is in place, you can add icons, build checks and browser tests independently.
     </p>
 
-    <h2>1. Install</h2>
+    <h2 id="install">1. Install from source</h2>
     <p>
-      Install <code>site-astro</code> with Lumen UI 6, OG 2 and the Astro integrations used below.
-      <code>site-astro</code> already includes <code>site-feedback</code> for the local API.
+      Until the first npm release, build Site with Node.js {workspace.engines.node.replace(">=", "")} or newer
+      and {workspace.packageManager.replace("@", " ")}.
+      Run both tabs in order from your Astro project using a POSIX shell.
+      If you already have <code>../site</code> checked out, skip the clone.
+      Keep the files in <code>vendor/</code> with your npm lockfile so CI can install them.
+    </p>
+    <p>
+      Install <code>site-astro</code> and <code>site-feedback</code> together so npm can resolve the local API.
+      The shell uses Lumen UI 6 and OG 2.
       The icon generator, verifier and browser tests run during development and CI.
     </p>
     <div data-lumen-preset="default" data-lumen-scheme="dark">
@@ -25,9 +33,9 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
         ariaLabel="Install command"
         codeLabel="Install command"
         items={installItems}
-        storageKey="site-pkg-manager"
+        storageKey="site-local-install"
         theme="lumen"
-        wrap={false}
+        wrap
       />
     </div>
 

@@ -28,12 +28,39 @@ test("renders home page metadata, OG image, and install tabs", async ({ page }) 
   );
 
   const tablist = page.getByRole("tablist", { name: "Install site packages" });
-  const pnpmTab = tablist.getByRole("tab", { name: "pnpm" });
-  const npmTab = tablist.getByRole("tab", { name: "npm", exact: true });
-  await pnpmTab.focus();
+  const build = tablist.getByRole("tab", { name: "1. Build" });
+  const install = tablist.getByRole("tab", { name: "2. Install" });
+  await expect(
+    page.getByText("cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local", { exact: false }),
+  ).toBeVisible();
+  await build.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(npmTab).toBeFocused();
-  await expect(page.getByText(`npm install @santi020k/site-astro@${packageVersion}`, { exact: false })).toBeVisible();
+  await expect(install).toBeFocused();
+  await expect(page.getByText(`cp ../site/dist/${packageVersion}/*.tgz`, { exact: false })).toBeVisible();
+});
+
+test("provides a local installation path for every package guide", async ({ page }) => {
+  for (const { slug } of sitePackages) {
+    const response = await page.request.get(`/packages/${slug}/`);
+    expect(response.ok()).toBeTruthy();
+    const html = await response.text();
+    expect(html).toContain('href="/quickstart/#install"');
+    expect(html).not.toContain("www.npmjs.com/package/@santi020k/site");
+    expect(html).not.toMatch(/pnpm add (?:-D )?@santi020k\/site/u);
+  }
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/quickstart/#install");
+  await expect(page.locator("h2#install")).toBeVisible();
+  const build = page.locator('[role="tabpanel"]:visible').filter({ hasText: "pnpm run pack:local" });
+  await expect(build.locator("pre")).toBeVisible();
+  expect(await build.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole("tab", { name: "2. Install" }).click();
+  const commands = page.locator('[role="tabpanel"]:visible').filter({ hasText: "npm install" });
+  await expect(commands.locator("pre")).toBeVisible();
+  expect(await commands.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  for (const name of sitePackages.map(({ slug }) => slug)) {
+    await expect(commands).toContainText(`santi020k-${name}.tgz`);
+  }
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -72,6 +99,19 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 
+  test(`wide guide tables scroll by keyboard in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/packages/site-verify/");
+    const table = page.getByRole("region", { name: "auditBuiltSite(options) (table)" });
+    await table.focus();
+    await table.press("ArrowRight");
+    await expect(table).toBeFocused();
+    await expect(table).toHaveCSS("outline-style", "solid");
+    await expect.poll(() => table.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+  });
+
   for (const route of routes) {
     test(`${route} meets accessibility and layout contracts in ${colorScheme} mode`, async ({ page }) => {
       const report = await runRouteContract({
@@ -100,7 +140,7 @@ test("serves the production security headers from public/_headers", async ({ req
 
 test("keeps long exports and guide navigation inside a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const route of ["/packages/", "/packages/site-feedback/"]) {
+  for (const route of ["/quickstart/", "/packages/", "/packages/site-feedback/"]) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

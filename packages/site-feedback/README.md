@@ -5,9 +5,7 @@ Typed client and offline Vite dev middleware for the public Observatory feedback
 
 ## Install
 
-```sh
-pnpm add @santi020k/site-feedback
-```
+[Build the local packages](https://site.santi020k.com/quickstart/#install) and install `@santi020k/site-feedback`.
 
 ## `createObservatoryFeedbackClient(options)`
 
@@ -56,7 +54,9 @@ try {
 - `submitFeedback(input, { signal? })` sends `{ type, title, description, locale, email?, turnstileToken?, website?,
   source: "website" }`. It checks Observatory's limits before sending (title 5-120 characters, details 20-2000,
   locale 2-12, empty `website` honeypot). Ideas wait for moderation; bugs and messages stay private.
-- `toggleVote(itemId, { signal? })` sends the voter token as `X-Feedback-Voter`.
+- `toggleVote(itemId, { signal? })` sends the voter token as `X-Feedback-Voter`. Both this call and
+  `listPublicIdeas` convert Observatory's numeric vote flags (`0` and `1`) to booleans. Vote counts must be
+  nonnegative safe integers. Invalid voting data skips the affected idea or rejects the vote with `INVALID_RESPONSE`.
 - `getProjectConfig({ signal? })` returns the project's locales and Turnstile settings.
 
 Every failure rejects with `ObservatoryFeedbackError` (`code`, `status`, and `cause` when present):

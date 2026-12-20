@@ -45,6 +45,19 @@ All four packages share one fixed version number. The repository's own documenta
 `site.santi020k.com`) dogfoods all four packages directly, and renders each package README as a guide page at
 `site.santi020k.com/packages/<name>/`. Start with the [quickstart](https://site.santi020k.com/quickstart/).
 
+## Install from source
+
+The first npm release is pending. In the Site checkout, build local packages with Node.js 22.23.4 or newer
+and pnpm 12.29.0.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run pack:local
+```
+
+The tarballs land in `dist/<version>/`. Follow the [local install guide](https://site.santi020k.com/quickstart/#install)
+to copy them into your Astro site and install them with npm. Install the shell and feedback client together.
+
 ## Develop
 
 Workspace requirements: Node.js 22.23.4 or newer and pnpm 12.29.0.

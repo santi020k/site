@@ -2,7 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     "apps/website": {
-      "entry": ["og.config.mjs", "src/pages/**/*.astro", "tests/**/*.ts"]
+      "entry": [
+        "og.config.mjs",
+        "src/pages/**/*.astro",
+        "tests/**/*.ts",
+        "scripts/consumer/verify.mjs",
+        "scripts/consumer/src/pages/index.astro"
+      ]
     },
     "packages/site-astro": {
       "entry": ["src/index.ts", "components/**/*.astro", "tests/**/*.test.ts"]

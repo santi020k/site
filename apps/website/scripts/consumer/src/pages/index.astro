@@ -1,0 +1,20 @@
+---
+import { defineSite } from "@santi020k/og/site";
+import LegalShell from "@santi020k/site-astro/components/LegalShell.astro";
+import SiteDocument from "@santi020k/site-astro/components/SiteDocument.astro";
+
+const siteName = "Site consumer";
+const site = defineSite({ siteName, siteUrl: Astro.site.href });
+const page = site.page({
+  description: "Privacy for the example site.",
+  image: { alt: "Site icon", url: "/apple-touch-icon.png" },
+  pathname: "/",
+  title: "Privacy",
+});
+---
+
+<SiteDocument page={page} site={site.options} siteName={siteName} themeStorageKey="site-theme">
+  <LegalShell effectiveDate="2026-12-18" summary="This page collects no personal data." title="Privacy">
+    <p>Feedback stays on this device.</p>
+  </LegalShell>
+</SiteDocument>

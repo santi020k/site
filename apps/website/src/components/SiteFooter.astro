@@ -4,7 +4,7 @@ import { packageVersion } from "../lib/packages";
 import { repositoryUrl } from "../lib/seo";
 import BrandWordmark from "./BrandWordmark.astro";
 
-const installCommand = `pnpm add @santi020k/site-astro@${packageVersion}`;
+const cloneCommand = `git clone ${repositoryUrl}.git`;
 const year = new Date().getFullYear();
 ---
 
@@ -19,13 +19,13 @@ const year = new Date().getFullYear();
         built on Lumen UI and OG.
       </p>
       <div class="install-box footer-install">
-        <code>{installCommand}</code>
+        <code>{cloneCommand}</code>
         <CopyButton
           size="icon"
           variant="ghost"
-          value={installCommand}
-          label="Copy the install command"
-          copiedLabel="Install command copied"
+          value={cloneCommand}
+          label="Copy the Git clone command"
+          copiedLabel="Clone command copied"
         >
           <Icon name="copy" />
           <Icon slot="copied" name="check" />

@@ -103,18 +103,17 @@ if (!report.ok) {
     <p class="eyebrow">Adoption</p>
     <h2 id="install-heading" class="section-heading">Add Site to an Astro 7 project</h2>
     <p class="section-intro">
-      This documentation site itself runs <code>santiSite()</code>, <code>SiteDocument.astro</code>,{" "}
-      <code>LegalShell.astro</code>, <code>writeIconSet()</code>, <code>auditBuiltSite()</code>, and{" "}
-      <code>runRouteContract()</code>.
+      Site is available from source while the first npm release is pending.
+      Run both steps from your Astro project. The <a href="/quickstart/#install">quickstart</a> covers prerequisites and setup.
     </p>
     <div style="display: grid; gap: 1.25rem;" data-lumen-preset="default" data-lumen-scheme="dark">
       <CodeTabs
         ariaLabel="Install site packages"
         codeLabel="Install command"
         items={installItems}
-        storageKey="site-pkg-manager"
+        storageKey="site-local-install"
         theme="lumen"
-        wrap={false}
+        wrap
       />
       <CodeTabs
         ariaLabel="Astro configuration and verification examples"

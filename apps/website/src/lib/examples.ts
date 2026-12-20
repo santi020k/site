@@ -5,24 +5,24 @@ import { packageVersion } from "./packages";
 
 export const installItems = [
   {
-    code: `pnpm add @santi020k/site-astro@${packageVersion} @santi020k/lumen-astro@6 @santi020k/og@2
-pnpm add @astrojs/sitemap @astrojs/markdown-satteri
-pnpm add -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}
-pnpm add -D @playwright/test @axe-core/playwright
-pnpm exec playwright install chromium`,
-    label: "pnpm",
+    code: `git clone https://github.com/santi020k/site.git ../site
+(cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local)`,
+    label: "1. Build",
     language: "shell",
-    value: "pnpm",
+    value: "build",
   },
   {
-    code: `npm install @santi020k/site-astro@${packageVersion} @santi020k/lumen-astro@6 @santi020k/og@2
+    code: `dir=./vendor/site-${packageVersion}
+mkdir -p "$dir"
+cp ../site/dist/${packageVersion}/*.tgz "$dir/"
+npm install "$dir"/santi020k-site-astro.tgz "$dir"/santi020k-site-feedback.tgz @santi020k/lumen-astro@6 @santi020k/og@2
 npm install @astrojs/sitemap @astrojs/markdown-satteri
-npm install -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}
+npm install -D "$dir"/santi020k-site-verify.tgz "$dir"/santi020k-site-brand.tgz
 npm install -D @playwright/test @axe-core/playwright
 npx playwright install chromium`,
-    label: "npm",
+    label: "2. Install",
     language: "shell",
-    value: "npm",
+    value: "install",
   },
 ] as const;
 

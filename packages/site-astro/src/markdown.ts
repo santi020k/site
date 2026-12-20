@@ -33,11 +33,16 @@ export interface ScrollableTablesOptions {
   label?: (context: ScrollableTableLabelContext) => string;
 }
 
-function defaultLabel({ heading, index, indexUnderHeading }: ScrollableTableLabelContext): string {
-  if (!heading) {
-    return `Table ${index}`;
-  }
-  return indexUnderHeading === 1 ? `${heading} (table)` : `${heading} (table ${indexUnderHeading})`;
+function createDefaultLabel() {
+  // Separate sections can use the same heading text. Count those tables across the whole document.
+  const counts = new Map<string, number>();
+  return ({ heading, index }: ScrollableTableLabelContext): string => {
+    if (!heading) return `Table ${index}`;
+    const key = heading.replace(/\s+/gu, " ");
+    const count = (counts.get(key) ?? 0) + 1;
+    counts.set(key, count);
+    return count === 1 ? `${key} (table)` : `${key} (table ${count})`;
+  };
 }
 
 /**
@@ -69,7 +74,7 @@ function textOf(node: HastNodeLike): string {
  * `markdown: { processor: satteri({ hastPlugins: [() => scrollableTables()] }) }`.
  */
 export function scrollableTables(options: ScrollableTablesOptions = {}): ScrollableTablesPlugin {
-  const label = options.label ?? defaultLabel;
+  const label = options.label ?? createDefaultLabel();
   let heading: string | undefined;
   let index = 0;
   let indexUnderHeading = 0;
