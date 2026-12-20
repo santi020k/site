@@ -9,7 +9,7 @@ export const repositoryUrl = "https://github.com/santi020k/site";
 const homeDescription =
   "Shared Astro integration, Lumen UI document shell, Observatory feedback kit, artifact verification, and brand asset generators.";
 const quickstartDescription =
-  "Move an Astro 7 site onto the shared shell in five steps: integration, layout, icons, a built-HTML audit, and Playwright contracts.";
+  "Set up Site in six steps. Install the packages, configure Astro 7, wrap the layout, generate icons, audit the build and test with Playwright.";
 const packagesDescription =
   "Four modular ESM packages covering Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.";
 const privacyDescription =

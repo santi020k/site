@@ -37,8 +37,43 @@ test("renders home page metadata, OG image, and install tabs", async ({ page }) 
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`passes site-verify accessibility and layout contracts in ${colorScheme} mode`, async ({ page }) => {
-    for (const route of routes) {
+  test(`the header, artwork and manifest match the favicon in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/site.webmanifest");
+
+    const favicon = await page.request.get("/favicon.svg");
+    const mark = await page.evaluate(
+      (svg) => {
+        const icon = new DOMParser().parseFromString(svg, "image/svg+xml");
+        return {
+          paths: Array.from(icon.querySelectorAll("path"), (path) => [
+            path.getAttribute("d"),
+            path.getAttribute("fill"),
+          ]),
+          tile: icon.querySelector("#tile")?.getAttribute("fill"),
+        };
+      },
+      await favicon.text(),
+    );
+    expect(mark.paths).toHaveLength(2);
+    expect(mark.tile).toMatch(/^#[0-9a-f]{6}$/iu);
+    const manifest = await page.request.get("/site.webmanifest");
+    expect(await manifest.json()).toMatchObject({ theme_color: mark.tile });
+    for (const svg of [page.locator(".masthead-brand svg"), page.locator(".hero-art")]) {
+      await expect(svg).toBeVisible();
+      expect(await svg.locator("rect").first().getAttribute("fill")).toBe(mark.tile);
+      const paths = await svg
+        .locator("path[fill]")
+        .evaluateAll((nodes) => nodes.map((path) => [path.getAttribute("d"), path.getAttribute("fill")]));
+      expect(paths).toEqual(mark.paths);
+    }
+  });
+
+  for (const route of routes) {
+    test(`${route} meets accessibility and layout contracts in ${colorScheme} mode`, async ({ page }) => {
       const report = await runRouteContract({
         analyzeAccessibility: async () => (await new AxeBuilder({ page }).analyze()).violations,
         colorScheme,
@@ -50,8 +85,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(report.violations, `Violations on ${route} (${colorScheme})`).toEqual([]);
       // The preview server applies public/_headers, so a CSP that blocks the theme script fails here.
       expect(report.consoleErrors, `Console errors on ${route} (${colorScheme})`).toEqual([]);
-    }
-  });
+    });
+  }
 }
 
 test("serves the production security headers from public/_headers", async ({ request }) => {
@@ -61,6 +96,20 @@ test("serves the production security headers from public/_headers", async ({ req
 
   const hidden = await request.get("/_headers");
   expect(hidden.status()).toBe(404);
+});
+
+test("keeps long exports and guide navigation inside a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const route of ["/packages/", "/packages/site-feedback/"]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, route).toBeLessThanOrEqual(1);
+  }
+  const pager = page.getByRole("navigation", { name: "More packages" });
+  await expect(pager.getByRole("link")).toHaveCount(2);
+  await pager.scrollIntoViewIfNeeded();
+  for (const link of await pager.getByRole("link").all()) await expect(link).toBeInViewport({ ratio: 1 });
 });
 
 test("opens each package guide from the package index", async ({ page }) => {
@@ -81,6 +130,10 @@ test("opens each package guide from the package index", async ({ page }) => {
     "https://site.santi020k.com/packages/site-verify/",
   );
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Packages");
+  await expect(page.getByRole("link", { name: "Changelog", exact: true })).toHaveAttribute(
+    "href",
+    "https://github.com/santi020k/site/blob/main/packages/site-verify/CHANGELOG.md",
+  );
   await expect(page.getByRole("heading", { level: 2, name: "Install" })).toBeVisible();
   // README tables scroll inside a labelled, focusable region instead of widening the page.
   await expect(page.getByRole("region", { name: "auditBuiltSite(options) (table)" })).toBeVisible();

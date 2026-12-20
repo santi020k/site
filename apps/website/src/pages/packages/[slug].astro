@@ -60,7 +60,9 @@ const sourceUrl = `${repositoryUrl}/tree/main/packages/${pkg.slug}`;
           <a href={sourceUrl}><Icon decorative name="code-xml" size="sm" />Source</a>
         </li>
         <li>
-          <a href={`${sourceUrl}/CHANGELOG.md`}><Icon decorative name="rotate-ccw-clock" size="sm" />Changelog</a>
+          <a href={`${repositoryUrl}/blob/main/packages/${pkg.slug}/CHANGELOG.md`}>
+            <Icon decorative name="rotate-ccw-clock" size="sm" />Changelog
+          </a>
         </li>
         <li>
           <a href={`https://www.npmjs.com/package/${pkg.name}`}><Icon decorative name="package" size="sm" />npm</a>

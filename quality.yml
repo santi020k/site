@@ -86,6 +86,8 @@ deploy:
     website:
       package: "@santi020k/site-website"
       inputs:
+        # Each package README becomes a documentation page.
+        - packages/*/README.md
         - packages/site-astro/package.json
         - packages/site-feedback/package.json
         - packages/site-verify/package.json

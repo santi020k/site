@@ -10,14 +10,15 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
     <p class="eyebrow">Guide</p>
     <h1>Astro site quickstart</h1>
     <p>
-      Move an existing product or documentation site onto the shared shell without touching your brand colors or
-      landing page. Each step works on its own, so you can stop after any of them.
+      Add the shared shell to an existing Astro 7 site and keep your brand colors and landing page.
+      Once the layout is in place, you can add icons, build checks and browser tests independently.
     </p>
 
     <h2>1. Install</h2>
     <p>
-      <code>site-astro</code> runs in your site; <code>site-verify</code> and <code>site-brand</code> only run in
-      scripts and CI, so they are dev dependencies. All four packages share one version.
+      Install <code>site-astro</code> with Lumen UI 6, OG 2 and the Astro integrations used below.
+      <code>site-astro</code> already includes <code>site-feedback</code> for the local API.
+      The icon generator, verifier and browser tests run during development and CI.
     </p>
     <div data-lumen-preset="default" data-lumen-scheme="dark">
       <CodeTabs

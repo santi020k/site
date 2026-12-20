@@ -1,0 +1,47 @@
+---
+interface Props {
+  illustration?: boolean;
+}
+
+const { illustration = false } = Astro.props;
+const shape = "M10 14A3 3 0 0 1 13 11H43A3 3 0 0 1 46 14V19H10ZM10 23H22V45H13A3 3 0 0 1 10 42ZM26 23H46V35H26Z";
+const detail = "M26 39H46V42A3 3 0 0 1 43 45H26Z";
+---
+
+{illustration ? (
+  <svg class="hero-art" viewBox="0 0 520 352" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="dots" x="4" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="1" fill="#aaa7ff" opacity="0.28" />
+      </pattern>
+    </defs>
+    <rect width="520" height="352" fill="#1b1a4b" />
+    <rect width="520" height="352" fill="url(#dots)" />
+    <path stroke="#aaa7ff" d="M22 28h12m-6-6v12m458-6h12m-6-6v12M22 324h12m-6-6v12m458-6h12m-6-6v12" />
+    <g transform="translate(260 176)">
+      {Array.from({ length: 9 }, (_, i) => (
+        <rect
+          x={-88 - i * 10}
+          y={-83 - i * 9}
+          width={176 + i * 20}
+          height={166 + i * 18}
+          rx={14 + i * 2}
+          stroke="#aaa7ff"
+          stroke-opacity={0.85 - i * 0.09}
+          stroke-width="1.5"
+          fill="none"
+        />
+      ))}
+      <g transform="scale(4) translate(-28 -28)">
+        <path fill="#f5f5fa" d={shape} />
+        <path fill="#f5bc4a" d={detail} />
+      </g>
+    </g>
+  </svg>
+) : (
+  <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+    <rect width="56" height="56" rx="14" fill="#1b1a4b" />
+    <path fill="#f5f5fa" d={shape} />
+    <path fill="#f5bc4a" d={detail} />
+  </svg>
+)}
