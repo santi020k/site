@@ -57,7 +57,7 @@ Use `npm install /path/to/site/dist/<version>/santi020k-site.tgz` in the consumi
 
 ## Develop
 
-Workspace requirements: Node.js 22.23.4 or newer and pnpm 12.29.0.
+Workspace requirements: Node.js 22.23.4 or newer and pnpm 12.30.1.
 
 ```sh
 pnpm install
@@ -71,7 +71,7 @@ Run the documentation website locally:
 pnpm dev:website
 ```
 
-Install the pinned Quality CLI (`4.1.0`) hooks and run the complete verification gate before handoff:
+Install the pinned Quality CLI (`4.4.0`) hooks and run the complete verification gate before handoff:
 
 ```sh
 pnpm hooks:install
