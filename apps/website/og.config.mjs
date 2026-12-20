@@ -11,8 +11,8 @@ import {
   siteName,
 } from "./src/lib/seo.ts";
 
-// Every package shares one version, so the badge follows the released one.
-const packageManifest = "../../packages/site-astro/package.json";
+// Read the badge version from the published package.
+const packageManifest = "../../packages/site/package.json";
 const { version } = JSON.parse(readFileSync(new URL(packageManifest, import.meta.url), "utf8"));
 
 export default definePresetConfig({
@@ -33,7 +33,7 @@ export default definePresetConfig({
       data: ({ description, title }) => ({ badge: "Quickstart", description, title, variant: "docs" }),
     }),
     siteCatalog.card(packagesPage, {
-      data: ({ description, title }) => ({ badge: "4 packages", description, title, variant: "docs" }),
+      data: ({ description, title }) => ({ badge: "4 modules", description, title, variant: "docs" }),
     }),
     ...sitePackages.map((pkg) =>
       siteCatalog.card(packagePage(pkg), {

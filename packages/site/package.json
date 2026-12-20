@@ -1,0 +1,96 @@
+{
+  "name": "@santi020k/site",
+  "version": "0.4.0",
+  "description": "Astro layouts and integration, Observatory feedback, brand assets and static site verification. Import each module independently.",
+  "homepage": "https://site.santi020k.com",
+  "bugs": {
+    "url": "https://github.com/santi020k/site/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/santi020k/site.git",
+    "directory": "packages/site"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
+  "sideEffects": [
+    "./styles/shell.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./astro": {
+      "types": "./dist/astro/index.d.ts",
+      "import": "./dist/astro/index.js"
+    },
+    "./feedback": {
+      "types": "./dist/feedback/index.d.ts",
+      "import": "./dist/feedback/index.js"
+    },
+    "./brand": {
+      "types": "./dist/brand/index.d.ts",
+      "import": "./dist/brand/index.js"
+    },
+    "./verify": {
+      "types": "./dist/verify/index.d.ts",
+      "import": "./dist/verify/index.js"
+    },
+    "./astro/components/SiteDocument.astro": "./components/SiteDocument.astro",
+    "./astro/components/LegalShell.astro": "./components/LegalShell.astro",
+    "./astro/styles/shell.css": "./styles/shell.css"
+  },
+  "files": [
+    "components",
+    "dist",
+    "docs",
+    "src",
+    "styles",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check:package": "publint . --strict && attw --pack . --profile esm-only --exclude-entrypoints ./astro/components/SiteDocument.astro ./astro/components/LegalShell.astro ./astro/styles/shell.css",
+    "clean": "rm -rf dist dist-test",
+    "test": "tsc -p tsconfig.test.json --outDir dist-test && node --test dist-test/tests/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@santi020k/lumen-astro": "catalog:",
+    "@santi020k/og": "catalog:",
+    "@types/node": "catalog:",
+    "astro": "catalog:",
+    "publint": "catalog:",
+    "satteri": "catalog:",
+    "sharp": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@santi020k/lumen-astro": ">=6.0.0 <7",
+    "@santi020k/og": ">=2.0.0 <3",
+    "astro": ">=7.0.0 <8",
+    "sharp": ">=0.35.6 <0.36"
+  },
+  "peerDependenciesMeta": {
+    "@santi020k/lumen-astro": {
+      "optional": true
+    },
+    "@santi020k/og": {
+      "optional": true
+    },
+    "astro": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

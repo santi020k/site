@@ -1,6 +1,6 @@
-import astroPackage from "../../../../packages/site-astro/package.json" with { type: "json" };
+import sitePackage from "../../../../packages/site/package.json" with { type: "json" };
 
-export const packageVersion = astroPackage.version;
+export const packageVersion = sitePackage.version;
 
 export interface SitePackageSummary {
   /** Meta description for the package guide page, at most 160 characters. */
@@ -10,7 +10,7 @@ export interface SitePackageSummary {
   replaces: string;
   /** Where the package code runs. */
   runtime: string;
-  /** Folder under `packages/`, also the guide page path segment. */
+  /** Stable path segment for existing documentation links. */
   slug: string;
   summary: string;
   tag: string;
@@ -30,7 +30,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
       "renderLlmsTxt",
       "renderRobotsTxt",
     ],
-    name: "@santi020k/site-astro",
+    name: "@santi020k/site/astro",
     replaces:
       "Per-site Rolldown chunk hacks, BaseLayout boilerplate, LegalPage templates, and hreflang/llms.txt scripts",
     runtime: "Astro 7 build and dev",
@@ -43,7 +43,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
     description:
       "Typed Observatory feedback client for public ideas, moderated submissions, and votes, with an offline Vite dev mock of the API.",
     exports: ["createObservatoryFeedbackClient", "ObservatoryFeedbackError", "createLocalFeedbackVitePlugin"],
-    name: "@santi020k/site-feedback",
+    name: "@santi020k/site/feedback",
     replaces: "Hand-rolled fetch wrappers and per-site local-feedback.mjs dev servers across product websites",
     runtime: "Browser and Vite dev",
     slug: "site-feedback",
@@ -55,7 +55,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
     description:
       "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist with its _headers, and run Playwright contracts.",
     exports: ["auditBuiltSite", "createStaticPreviewServer", "runRouteContract", "parseHeadersFile", "resolveHeaders"],
-    name: "@santi020k/site-verify",
+    name: "@santi020k/site/verify",
     replaces: "Copy-pasted serve-static.mjs, website-artifact.mjs, validate-website-seo.mjs, and Playwright axe loops",
     runtime: "Node.js 22 and Playwright",
     slug: "site-verify",
@@ -67,7 +67,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
     description:
       "Generate mask icons, maskable icons, and an opaque apple-touch-icon.png from one favicon.svg, plus light and dark README hero SVGs.",
     exports: ["writeIconSet", "deriveIconAssets", "renderReadmeHeroSvg"],
-    name: "@santi020k/site-brand",
+    name: "@santi020k/site/brand",
     replaces: "Per-repo generate-icons.mjs scripts and manually edited 1200×360 README hero SVGs",
     runtime: "Node.js 22 build",
     slug: "site-brand",

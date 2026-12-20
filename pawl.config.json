@@ -14,11 +14,7 @@
   "ignore": ["apps/website/public/og/manifest.json"],
   "overrides": [
     {
-      "files": [
-        "apps/website/**/*.astro",
-        "apps/website/src/content.config.ts",
-        "packages/site-astro/components/**/*.astro"
-      ],
+      "files": ["apps/website/**/*.astro", "apps/website/src/content.config.ts", "packages/site/components/**/*.astro"],
       "rules": {
         "import/no-unresolved": "off"
       }
@@ -30,13 +26,13 @@
       }
     },
     {
-      "files": ["packages/site-verify/src/preview.ts", "packages/site-verify/src/audit.ts"],
+      "files": ["packages/site/src/verify/preview.ts", "packages/site/src/verify/audit.ts"],
       "rules": {
         "no-await-in-loop": "off"
       }
     },
     {
-      "files": ["apps/website/src/styles/*.css", "packages/site-astro/styles/*.css"],
+      "files": ["apps/website/src/styles/*.css", "packages/site/styles/*.css"],
       "rules": {
         "biome:complexity/noImportantStyles": "off",
         "biome:style/noDescendingSpecificity": "off"

@@ -1,10 +1,5 @@
 # Changelog
 
-Every `@santi020k/site-*` package keeps its own changelog, and all four share one version number:
-
-- [`@santi020k/site-astro`](packages/site-astro/CHANGELOG.md)
-- [`@santi020k/site-feedback`](packages/site-feedback/CHANGELOG.md)
-- [`@santi020k/site-verify`](packages/site-verify/CHANGELOG.md)
-- [`@santi020k/site-brand`](packages/site-brand/CHANGELOG.md)
-
-Each [GitHub Release](https://github.com/santi020k/site/releases) collects the notes for one version.
+See the [Site package changelog](packages/site/CHANGELOG.md) and [GitHub releases](https://github.com/santi020k/site/releases).
+The [Astro](docs/history/astro.md), [feedback](docs/history/feedback.md), [brand](docs/history/brand.md)
+and [verification](docs/history/verify.md) histories cover the separate modules through 0.4.0.

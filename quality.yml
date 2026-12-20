@@ -69,11 +69,6 @@ release:
   checks: [ci.yml]
   workspace:
     tag: v{version}
-  fixed:
-    - - "@santi020k/site-astro"
-      - "@santi020k/site-feedback"
-      - "@santi020k/site-verify"
-      - "@santi020k/site-brand"
   before_publish: []
 deploy:
   ignore:
@@ -86,12 +81,8 @@ deploy:
     website:
       package: "@santi020k/site-website"
       inputs:
-        # Each package README becomes a documentation page.
-        - packages/*/README.md
-        - packages/site-astro/package.json
-        - packages/site-feedback/package.json
-        - packages/site-verify/package.json
-        - packages/site-brand/package.json
+        - packages/site/docs/**
+        - packages/site/package.json
       build: false
       steps:
         - name: Write the deployed revision

@@ -1,6 +1,6 @@
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { auditBuiltSite } from "@santi020k/site-verify";
+import { auditBuiltSite } from "@santi020k/site/verify";
 
 const result = await auditBuiltSite({
   distDir: fileURLToPath(new URL("../dist", import.meta.url)),
