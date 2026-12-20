@@ -149,7 +149,7 @@ export const homeStructuredData = composeJsonLd(
     name: "@santi020k/site-astro",
     programmingLanguage: "TypeScript",
     runtimePlatform: "Astro",
-    sameAs: [repositoryUrl, "https://www.npmjs.com/package/@santi020k/site-astro"],
+    sameAs: [repositoryUrl],
     url: siteUrl,
   }),
 );
@@ -206,7 +206,6 @@ export function packageStructuredData(pkg: SitePackageSummary) {
       license: `${repositoryUrl}/blob/main/LICENSE`,
       name: pkg.name,
       programmingLanguage: "TypeScript",
-      sameAs: [`https://www.npmjs.com/package/${pkg.name}`],
       url,
       version: packageVersion,
     }),

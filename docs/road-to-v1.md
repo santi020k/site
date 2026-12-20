@@ -23,6 +23,14 @@ Leave that tag intact. Use the reviewed 0.4.0 merge for the first publication.
    If interrupted, check which versions npm serves, finish only the missing ones from the same commit and
    rerun its Release workflow. Verify the tag points to that commit and repeat the install from npm.
 
+### Before switching the guides to npm
+
+Run `pnpm run pack:local` to create the same files that the isolated install uses. Copy the versioned
+tarballs into a fresh project using both quickstart tabs and run `npm ci` with its new lockfile.
+After every package is available at the same version, repeat the install from the registry. Only then
+add npm links and registry commands to the guides, metadata and browser checks. Keep the local path
+for testing changes before publication.
+
 ## 0.5.0 · Pilot on two sites
 
 Try the published packages in one product site with the local feedback mock and one documentation site

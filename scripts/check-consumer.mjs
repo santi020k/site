@@ -1,6 +1,5 @@
-import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { packageVersion, sitePackages } from "../apps/website/src/lib/packages.ts";
@@ -21,10 +20,10 @@ const external = dependencies.map((name) => {
 
 const cwd = mkdtempSync(join(tmpdir(), "site-consumer-"));
 try {
-  execFileSync("pnpm", ["--filter", "./packages/*", "pack", "--pack-destination", cwd], { stdio: "inherit" });
-  const tarballs = readdirSync(cwd).filter((name) => name.endsWith(".tgz"));
-  assert.equal(tarballs.length, sitePackages.length, "Expected one tarball per documented Site package");
-
+  const tarballs = sitePackages.map(({ slug }) => `santi020k-${slug}.tgz`);
+  for (const file of tarballs) {
+    cpSync(join("dist", packageVersion, file), join(cwd, file));
+  }
   cpSync(join(website, "scripts/consumer"), cwd, { recursive: true });
   for (const file of [
     "astro.config.mjs",
