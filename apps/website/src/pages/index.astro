@@ -1,25 +1,10 @@
 ---
 import { ButtonLink, CodeTabs } from "@santi020k/lumen-astro";
+import BrandMark from "../components/BrandMark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { installItems } from "../lib/examples";
 import { packageVersion, sitePackages } from "../lib/packages";
 import { homePage, homeStructuredData } from "../lib/seo";
-
-const installItems = [
-  {
-    code: `pnpm add @santi020k/site-astro@${packageVersion} @santi020k/site-feedback@${packageVersion}
-pnpm add -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}`,
-    label: "pnpm",
-    language: "shell",
-    value: "pnpm",
-  },
-  {
-    code: `npm install @santi020k/site-astro@${packageVersion} @santi020k/site-feedback@${packageVersion}
-npm install -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}`,
-    label: "npm",
-    language: "shell",
-    value: "npm",
-  },
-] as const;
 
 const usageItems = [
   {
@@ -70,47 +55,30 @@ if (!report.ok) {
   <section class="hero" aria-labelledby="hero-heading">
     <div>
       <p class="eyebrow">Astro · Lumen UI · OG · Observatory</p>
-      <h1 id="hero-heading">One Astro shell. Every product site.</h1>
+      <h1 id="hero-heading">One Astro shell. <span>Every product site.</span></h1>
       <p class="hero-lead">
-        Stop copying document layouts, Lumen Rolldown chunking rules, icon scripts, static test servers, and Playwright
-        accessibility loops across 30+ websites. Keep each product's visual identity local while sharing the shell.
+        I built Site to reuse layouts, feedback forms and build checks across my Astro projects.
+        Each site keeps its own colors, content and demos.
       </p>
       <div class="hero-actions">
-        <ButtonLink href="/quickstart/" variant="primary">Read quickstart</ButtonLink>
-        <ButtonLink href="/packages/" variant="outline">Browse 4 packages</ButtonLink>
+        <ButtonLink href="/quickstart/" variant="primary">Quickstart</ButtonLink>
+        <ButtonLink href="/packages/" variant="outline">View packages</ButtonLink>
       </div>
       <div class="hero-meta">
         <span>v{packageVersion}</span>
         <span>MIT License</span>
-        <span>Dogfooded by this website</span>
+        <span>4 packages</span>
       </div>
     </div>
 
-    <aside class="shell-preview" aria-label="Layered site shell architecture">
-      <p class="shell-preview-title">What stays local vs. shared</p>
-      <div class="shell-layers">
-        <div class="shell-layer shell-layer--accent">
-          <strong>Your Product Website (Local)</strong>
-          <span>Brand palette, landing sections, interactive demos, screenshots, product copy</span>
-        </div>
-        <div class="shell-layer">
-          <strong>@santi020k/site-astro + site-feedback</strong>
-          <span>SiteDocument, LegalShell, Rolldown chunking, hreflang, llms.txt, Observatory dev mock</span>
-        </div>
-        <div class="shell-layer">
-          <strong>@santi020k/site-brand + site-verify</strong>
-          <span>mask-icon + apple-touch-icon.png + hero SVGs + HTML artifact audit + Playwright contracts</span>
-        </div>
-      </div>
-    </aside>
+    <BrandMark illustration />
   </section>
 
   <section class="section" id="packages" aria-labelledby="packages-heading">
     <p class="eyebrow">Package suite</p>
-    <h2 id="packages-heading" class="section-heading">Four packages replacing thousands of lines of site glue</h2>
+    <h2 id="packages-heading" class="section-heading">Four packages for Astro sites</h2>
     <p class="section-intro">
-      Every package builds on top of <code>@santi020k/lumen-astro</code> and <code>@santi020k/og</code> without locking
-      you into one rigid visual template.
+      Start with the Astro shell or use the feedback client, icon generator and site checks independently.
     </p>
     <div class="package-grid">
       {sitePackages.map((pkg) => (
@@ -133,7 +101,7 @@ if (!report.ok) {
 
   <section class="section" id="install" aria-labelledby="install-heading">
     <p class="eyebrow">Adoption</p>
-    <h2 id="install-heading" class="section-heading">Adopt incrementally in any Astro 7 site</h2>
+    <h2 id="install-heading" class="section-heading">Add Site to an Astro 7 project</h2>
     <p class="section-intro">
       This documentation site itself runs <code>santiSite()</code>, <code>SiteDocument.astro</code>,{" "}
       <code>LegalShell.astro</code>, <code>writeIconSet()</code>, <code>auditBuiltSite()</code>, and{" "}

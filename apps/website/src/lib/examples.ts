@@ -5,17 +5,21 @@ import { packageVersion } from "./packages";
 
 export const installItems = [
   {
-    code: `pnpm add @santi020k/site-astro@${packageVersion} @santi020k/lumen-astro @santi020k/og
+    code: `pnpm add @santi020k/site-astro@${packageVersion} @santi020k/lumen-astro@6 @santi020k/og@2
+pnpm add @astrojs/sitemap @astrojs/markdown-satteri
 pnpm add -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}
-pnpm add -D @playwright/test @axe-core/playwright`,
+pnpm add -D @playwright/test @axe-core/playwright
+pnpm exec playwright install chromium`,
     label: "pnpm",
     language: "shell",
     value: "pnpm",
   },
   {
-    code: `npm install @santi020k/site-astro@${packageVersion} @santi020k/lumen-astro @santi020k/og
+    code: `npm install @santi020k/site-astro@${packageVersion} @santi020k/lumen-astro@6 @santi020k/og@2
+npm install @astrojs/sitemap @astrojs/markdown-satteri
 npm install -D @santi020k/site-verify@${packageVersion} @santi020k/site-brand@${packageVersion}
-npm install -D @playwright/test @axe-core/playwright`,
+npm install -D @playwright/test @axe-core/playwright
+npx playwright install chromium`,
     label: "npm",
     language: "shell",
     value: "npm",
@@ -151,9 +155,13 @@ process.exit(result.ok ? 0 : 1);`,
 
 export const testItems = [
   {
-    code: `import { defineConfig } from "@playwright/test";
+    code: `import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
+  projects: [
+    { name: "desktop", use: devices["Desktop Chrome"] },
+    { name: "mobile", use: devices["Pixel 7"] },
+  ],
   use: { baseURL: "http://127.0.0.1:4398" },
   webServer: {
     command: "node scripts/serve-static.mjs",
@@ -183,8 +191,8 @@ import { runRouteContract } from "@santi020k/site-verify";
 const routes = ["/", "/pricing/", "/privacy/"];
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(\`routes meet the contract in \${colorScheme} mode\`, async ({ page }) => {
-    for (const route of routes) {
+  for (const route of routes) {
+    test(\`\${route} meets the contract in \${colorScheme} mode\`, async ({ page }) => {
       const report = await runRouteContract({
         analyzeAccessibility: async () => (await new AxeBuilder({ page }).analyze()).violations,
         colorScheme,
@@ -196,8 +204,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(report.violations, route).toEqual([]);
       // Script errors and Content-Security-Policy violations while the route loaded.
       expect(report.consoleErrors, route).toEqual([]);
-    }
-  });
+    });
+  }
 }`,
     label: "tests/site.spec.ts",
     language: "typescript",

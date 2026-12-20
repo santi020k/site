@@ -25,6 +25,50 @@ pnpm verify
 
 Use `pnpm commit` for Conventional Commits. All four publishable packages share one fixed release version under `quality release`.
 
+## Website deployment
+
+The [website workflow](.github/workflows/deploy-website.yml) builds and tests the documentation on
+`main`. A separate runner downloads the verified artifact. Only the deployment step receives Cloudflare
+credentials. The npm release job uses its own `production` environment and trusted publishing.
+
+| Setting                    | Value                                                       |
+| -------------------------- | ----------------------------------------------------------- |
+| Cloudflare Worker          | `santi020k-site-website`                                    |
+| Custom domain              | `site.santi020k.com`                                        |
+| Doppler project and config | `site/prd`                                                  |
+| GitHub Actions sync        | `santi020k/site` → `website-production`, branch `main` only |
+
+Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as secrets in this Doppler config. Keep
+application secrets out of it. Use a separate expiring token with Editor access to this Worker.
+The initial domain setup requires Workers Routes Write for the `santi020k.com` zone. Keep that permission
+out of the routine deploy token.
+[Cloudflare documents the permission scopes](https://developers.cloudflare.com/workers/authorization/workers/).
+Rotate the token in Doppler and verify the GitHub sync before revoking the previous token.
+
+Run these checks from the repository root. The secret listing shows names and dates only.
+
+```sh
+pnpm check
+pnpm --filter @santi020k/site-website exec wrangler deploy --dry-run
+gh secret list --repo santi020k/site --env website-production
+quality deploy plan --target website
+```
+
+### First launch and recovery
+
+1. Confirm the hostname is free and the install examples resolve on npm. Use an approved release
+   checkout on `main`. With an owner session, preview the one-time domain assignment using
+   `pnpm --filter @santi020k/site-website exec wrangler deploy --domain site.santi020k.com --dry-run`.
+2. At launch, `pnpm --filter @santi020k/site-website run deploy` publishes the first build and attaches
+   the domain. Stop if Cloudflare reports a conflict. The plain Wrangler config omits routes so that
+   subsequent GitHub runs can upload the verified site without rewriting the zone.
+3. Run **Deploy website** on `main` with **force**. Quality writes the deployed commit to
+   `/release.json` and checks it alongside the key routes.
+
+If deployment fails after uploading, compare that revision with the workflow
+commit before retrying. To recover, revert the website change on `main` and rerun **Deploy website**
+with **force** if the planner sees no difference. Keep package tags intact.
+
 ## Releasing
 
 Releases are automatic. Describe every change that package consumers can observe with a change file in

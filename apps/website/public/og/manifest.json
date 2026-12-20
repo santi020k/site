@@ -10,8 +10,8 @@
           "height": 630,
           "output": "home.webp",
           "primary": true,
-          "url": "/og/home.webp?v=88a7e2b39db6",
-          "version": "88a7e2b39db6",
+          "url": "/og/home.webp?v=53a28061afb9",
+          "version": "53a28061afb9",
           "width": 1200
         }
       ],
@@ -24,15 +24,15 @@
     },
     "/quickstart/": {
       "alt": "Site by santi020k — quickstart for Astro product and docs sites",
-      "description": "Move an Astro 7 site onto the shared shell in five steps: integration, layout, icons, a built-HTML audit, and Playwright contracts.",
+      "description": "Set up Site in six steps. Install the packages, configure Astro 7, wrap the layout, generate icons, audit the build and test with Playwright.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "quickstart.webp",
           "primary": true,
-          "url": "/og/quickstart.webp?v=8132e716a7c6",
-          "version": "8132e716a7c6",
+          "url": "/og/quickstart.webp?v=f768d9e9f14c",
+          "version": "f768d9e9f14c",
           "width": 1200
         }
       ],
@@ -51,8 +51,8 @@
           "height": 630,
           "output": "packages.webp",
           "primary": true,
-          "url": "/og/packages.webp?v=973f157b3e40",
-          "version": "973f157b3e40",
+          "url": "/og/packages.webp?v=bea147cefd6d",
+          "version": "bea147cefd6d",
           "width": 1200
         }
       ],
@@ -71,8 +71,8 @@
           "height": 630,
           "output": "package-site-astro.webp",
           "primary": true,
-          "url": "/og/package-site-astro.webp?v=5b6690f7fdc9",
-          "version": "5b6690f7fdc9",
+          "url": "/og/package-site-astro.webp?v=16313725653d",
+          "version": "16313725653d",
           "width": 1200
         }
       ],
@@ -92,8 +92,8 @@
           "height": 630,
           "output": "package-site-feedback.webp",
           "primary": true,
-          "url": "/og/package-site-feedback.webp?v=018ec1204954",
-          "version": "018ec1204954",
+          "url": "/og/package-site-feedback.webp?v=cd5512196504",
+          "version": "cd5512196504",
           "width": 1200
         }
       ],
@@ -113,8 +113,8 @@
           "height": 630,
           "output": "package-site-verify.webp",
           "primary": true,
-          "url": "/og/package-site-verify.webp?v=5f9edbaaac68",
-          "version": "5f9edbaaac68",
+          "url": "/og/package-site-verify.webp?v=bbdfa78051e0",
+          "version": "bbdfa78051e0",
           "width": 1200
         }
       ],
@@ -134,8 +134,8 @@
           "height": 630,
           "output": "package-site-brand.webp",
           "primary": true,
-          "url": "/og/package-site-brand.webp?v=beccdbfbd3af",
-          "version": "beccdbfbd3af",
+          "url": "/og/package-site-brand.webp?v=cf8722663640",
+          "version": "cf8722663640",
           "width": 1200
         }
       ],
@@ -155,8 +155,8 @@
           "height": 630,
           "output": "privacy.webp",
           "primary": true,
-          "url": "/og/privacy.webp?v=db7d4dd4796e",
-          "version": "db7d4dd4796e",
+          "url": "/og/privacy.webp?v=8f325dd2d647",
+          "version": "8f325dd2d647",
           "width": 1200
         }
       ],

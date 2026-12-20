@@ -10,7 +10,7 @@ export const GET: APIRoute = () =>
         {
           links: [
             { description: "Architecture overview and package matrix", href: "/", title: "Overview" },
-            { description: "Five-step migration guide for Astro 7 sites", href: "/quickstart/", title: "Quickstart" },
+            { description: "Six-step migration guide for Astro 7 sites", href: "/quickstart/", title: "Quickstart" },
             {
               description: "Reference for site-astro, site-feedback, site-verify, and site-brand",
               href: "/packages/",
