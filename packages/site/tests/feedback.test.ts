@@ -353,6 +353,103 @@ describe("createObservatoryFeedbackClient", () => {
     }
   });
 
+  it("limits one call through the last response byte and cancels stalled bodies", async () => {
+    let cancelled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      cancel() {
+        cancelled += 1;
+        throw new Error("cleanup failed");
+      },
+    });
+    const { fetcher, requests } = recordingFetcher(() => new Response(stream, { status: 202 }));
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "site", timeoutMs: 0 });
+    await rejectsWithCode(client.listPublicIdeas({ timeoutMs: 15 }), "TIMEOUT", 202);
+    assert.equal(cancelled, 1);
+    assert.equal(stream.locked, false);
+    assert.equal(requests.length, 1);
+  });
+
+  it("handles a fetcher ignoring cancellation and discards a late response", async () => {
+    const controller = new AbortController();
+    let finish: ((response: Response) => void) | undefined;
+    const { fetcher, requests } = recordingFetcher(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "site" });
+    const pending = client.getProjectConfig({ signal: controller.signal, timeoutMs: 0 });
+    const reason = new Error("left the board");
+    controller.abort(reason);
+    await assert.rejects(pending, (error) => error === reason);
+    let discarded = false;
+    assert.ok(finish);
+    finish(
+      new Response(
+        new ReadableStream({
+          cancel() {
+            discarded = true;
+          },
+        }),
+      ),
+    );
+    await Promise.resolve();
+    assert.equal(discarded, true);
+    assert.equal(requests.length, 1);
+  });
+
+  it("decodes a split UTF-8 character and validates timeout bounds", async () => {
+    const config = { apiBaseUrl: "", projectSlug: "site" };
+    const bytes = new TextEncoder().encode(JSON.stringify({ data: { items: [{ ...IDEA, title: "Español" }] } }));
+    const split = bytes.indexOf(0xc3) + 1;
+    assert.ok(split > 0);
+    const { fetcher, requests } = recordingFetcher(
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(bytes.slice(0, split));
+              controller.enqueue(bytes.slice(split));
+              controller.close();
+            },
+          }),
+        ),
+    );
+    const client = createObservatoryFeedbackClient({ ...config, fetcher });
+    for (const timeoutMs of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2_147_483_648]) {
+      assert.throws(() => createObservatoryFeedbackClient({ ...config, timeoutMs }), RangeError);
+    }
+    await assert.rejects(client.getProjectConfig({ timeoutMs: -1 }), RangeError);
+    assert.equal(requests.length, 0);
+    assert.equal((await client.listPublicIdeas({ timeoutMs: 0 }))[0]?.title, "Español");
+  });
+
+  it("reports the actual status when a server accepts feedback without a usable receipt", async () => {
+    const { fetcher, requests } = recordingFetcher(() =>
+      Response.json({ data: { item: { id: " " } } }, { status: 202 }),
+    );
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "site" });
+    await rejectsWithCode(
+      client.submitFeedback({ ...IDEA, type: "idea" }, { timeoutMs: 5000 }),
+      "INVALID_RESPONSE",
+      202,
+    );
+    assert.equal(requests.length, 1);
+  });
+
+  it("does not touch voter storage or submit after cancellation", async () => {
+    const { fetcher, requests } = recordingFetcher(() => Response.json({}));
+    const voterToken = mock.fn(() => VOTER);
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "site", voterToken });
+    const signal = AbortSignal.abort();
+    await assert.rejects(client.listPublicIdeas({ signal }), { name: "AbortError" });
+    await assert.rejects(client.toggleVote("idea", { signal }), { name: "AbortError" });
+    await assert.rejects(client.submitFeedback({ ...IDEA, type: "idea" }, { signal }), { name: "AbortError" });
+    assert.equal(voterToken.mock.callCount(), 0);
+    assert.equal(requests.length, 0);
+  });
+
   it("times out slow requests and honours caller AbortSignals", async () => {
     const hangingFetcher: typeof globalThis.fetch = (_input, init) =>
       new Promise((_resolve, reject) => {

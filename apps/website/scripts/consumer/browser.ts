@@ -5,4 +5,4 @@ const client = createObservatoryFeedbackClient({
   projectSlug: "site",
   voterToken: createBrowserVoterToken("site.feedback.voter"),
 });
-void client.getProjectConfig();
+void client.getProjectConfig({ timeoutMs: 5_000 });

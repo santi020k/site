@@ -53,6 +53,8 @@ export interface ToggleVoteResult {
 
 export interface FeedbackRequestOptions {
   signal?: AbortSignal;
+  /** Override the client timeout for this call, including the response body. Zero disables it. */
+  timeoutMs?: number;
 }
 
 export interface ListPublicIdeasOptions extends FeedbackRequestOptions {
@@ -213,12 +215,43 @@ function invalidResponse(what: string, status: number): ObservatoryFeedbackError
   });
 }
 
+function validateTimeout(ms: number): number {
+  if (!Number.isSafeInteger(ms) || ms < 0 || ms > 2_147_483_647) {
+    throw new RangeError("timeoutMs must be an integer between 0 and 2147483647");
+  }
+  return ms;
+}
+
+// A custom fetcher can return a stream independent of the request signal.
+async function readText(response: Response, signal: AbortSignal): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const cancel = () => {
+    void reader.cancel().catch(() => undefined);
+  };
+  signal.addEventListener("abort", cancel, { once: true });
+  const decoder = new TextDecoder();
+  let text = "";
+  try {
+    for (;;) {
+      // biome-ignore lint/performance/noAwaitInLoops: read in order so split UTF-8 characters decode correctly.
+      const chunk = await reader.read();
+      signal.throwIfAborted();
+      if (chunk.done) return text + decoder.decode();
+      text += decoder.decode(chunk.value, { stream: true });
+    }
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    reader.releaseLock();
+  }
+}
+
 export function createObservatoryFeedbackClient(options: FeedbackClientOptions): ObservatoryFeedbackClient {
   assertProjectSlug(options.projectSlug);
   const base = `${options.apiBaseUrl.replace(/\/+$/u, "")}/api/feedback/projects/${options.projectSlug}`;
   // Resolve fetch lazily so polyfills/test doubles installed later still apply.
   const fetcher = options.fetcher ?? ((input, init) => globalThis.fetch(input, init));
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const defaultTimeout = validateTimeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
   const readVoterToken = (): string | undefined => {
     const raw = typeof options.voterToken === "function" ? options.voterToken() : options.voterToken;
@@ -232,10 +265,11 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
       body?: unknown;
       headers?: Record<string, string>;
       method: "GET" | "POST";
-      signal?: AbortSignal | undefined;
     },
-  ): Promise<Record<string, unknown>> => {
-    const external = init.signal;
+    requestOptions: FeedbackRequestOptions,
+  ): Promise<{ data: Record<string, unknown>; status: number }> => {
+    const timeoutMs = validateTimeout(requestOptions.timeoutMs ?? defaultTimeout);
+    const external = requestOptions.signal;
     external?.throwIfAborted();
 
     const controller = new AbortController();
@@ -245,8 +279,10 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
     const timer =
       timeoutMs > 0
         ? setTimeout(() => {
-            timedOut = true;
-            controller.abort();
+            if (!controller.signal.aborted) {
+              timedOut = true;
+              controller.abort();
+            }
           }, timeoutMs)
         : undefined;
 
@@ -255,18 +291,33 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
 
     let status = 0;
     let ok = false;
-    let text: string;
-    try {
+    const { signal } = controller;
+    const read = async () => {
       const response = await fetcher(`${base}${path}`, {
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
         credentials: "omit",
         headers,
         method: init.method,
-        signal: controller.signal,
+        signal,
       });
+      if (signal.aborted) {
+        void response.body?.cancel().catch(() => undefined);
+        signal.throwIfAborted();
+      }
       status = response.status;
       ok = response.ok;
-      text = await response.text();
+      return readText(response, signal);
+    };
+
+    let rejectAbort: (reason: unknown) => void;
+    const aborted = new Promise<never>((_resolve, reject) => {
+      rejectAbort = reject;
+    });
+    const onAbort = () => rejectAbort(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+    let text: string;
+    try {
+      text = await Promise.race([read(), aborted]);
     } catch (error) {
       if (timedOut) {
         throw new ObservatoryFeedbackError(`Observatory feedback request timed out after ${timeoutMs}ms`, {
@@ -282,6 +333,7 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
         status,
       });
     } finally {
+      signal.removeEventListener("abort", onAbort);
       clearTimeout(timer);
       external?.removeEventListener("abort", forwardAbort);
     }
@@ -311,12 +363,12 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
     }
 
     if (!isRecord(body) || !isRecord(body.data)) throw invalidResponse("JSON", status);
-    return body.data;
+    return { data: body.data, status };
   };
 
   return {
     getProjectConfig: async (requestOptions = {}) => {
-      const data = await request("/config", { method: "GET", signal: requestOptions.signal });
+      const { data, status } = await request("/config", { method: "GET" }, requestOptions);
       const project = data.project;
       if (
         !isRecord(project) ||
@@ -325,7 +377,7 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
         (project.turnstileSiteKey != null && typeof project.turnstileSiteKey !== "string") ||
         (project.turnstileEnabled && !project.turnstileSiteKey?.trim())
       ) {
-        throw invalidResponse("config", 200);
+        throw invalidResponse("config", status);
       }
       return {
         displayName: typeof project.displayName === "string" ? project.displayName : project.slug,
@@ -338,39 +390,48 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
       };
     },
     listPublicIdeas: async (query = {}) => {
+      query.signal?.throwIfAborted();
       const params = new URLSearchParams();
       if (query.sort) params.set("sort", query.sort);
       if (query.status) params.set("status", query.status);
       const suffix = params.size > 0 ? `?${params.toString()}` : "";
       const voterToken = readVoterToken();
-      const data = await request(`/items${suffix}`, {
-        headers: isValidVoterToken(voterToken) ? { "X-Feedback-Voter": voterToken } : {},
-        method: "GET",
-        signal: query.signal,
-      });
-      if (!Array.isArray(data.items)) throw invalidResponse("items", 200);
+      const { data, status } = await request(
+        `/items${suffix}`,
+        {
+          headers: isValidVoterToken(voterToken) ? { "X-Feedback-Voter": voterToken } : {},
+          method: "GET",
+        },
+        query,
+      );
+      if (!Array.isArray(data.items)) throw invalidResponse("items", status);
       return data.items.map(toPublicItem).filter((item): item is PublicFeedbackItem => item !== undefined);
     },
     submitFeedback: async (input, requestOptions = {}) => {
+      requestOptions.signal?.throwIfAborted();
       const problem = validateSubmission(input);
       if (problem) throw new ObservatoryFeedbackError(problem, { code: "INVALID_FEEDBACK" });
       const email = input.email?.trim();
-      const data = await request("/items", {
-        body: {
-          description: input.description.trim(),
-          ...(email ? { email } : {}),
-          locale: input.locale.trim(),
-          source: "website",
-          title: input.title.trim(),
-          ...(input.turnstileToken ? { turnstileToken: input.turnstileToken } : {}),
-          type: input.type,
-          ...(input.website === undefined ? {} : { website: input.website }),
+      const { data, status } = await request(
+        "/items",
+        {
+          body: {
+            description: input.description.trim(),
+            ...(email ? { email } : {}),
+            locale: input.locale.trim(),
+            source: "website",
+            title: input.title.trim(),
+            ...(input.turnstileToken ? { turnstileToken: input.turnstileToken } : {}),
+            type: input.type,
+            ...(input.website === undefined ? {} : { website: input.website }),
+          },
+          method: "POST",
         },
-        method: "POST",
-        signal: requestOptions.signal,
-      });
+        requestOptions,
+      );
       const item = data.item;
-      if (!isRecord(item) || typeof item.id !== "string") throw invalidResponse("submission", 201);
+      if (!isRecord(item) || typeof item.id !== "string" || !item.id.trim())
+        throw invalidResponse("submission", status);
       return {
         id: item.id,
         isPrivate: typeof item.isPrivate === "boolean" ? item.isPrivate : input.type !== "idea",
@@ -380,6 +441,7 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
       };
     },
     toggleVote: async (itemId, requestOptions = {}) => {
+      requestOptions.signal?.throwIfAborted();
       if (itemId.trim() === "") {
         throw new ObservatoryFeedbackError("A feedback item id is required to vote", { code: "FEEDBACK_NOT_FOUND" });
       }
@@ -390,13 +452,16 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
           { code: "INVALID_VOTER" },
         );
       }
-      const data = await request(`/items/${encodeURIComponent(itemId)}/vote`, {
-        headers: { "X-Feedback-Voter": voterToken },
-        method: "POST",
-        signal: requestOptions.signal,
-      });
+      const { data, status } = await request(
+        `/items/${encodeURIComponent(itemId)}/vote`,
+        {
+          headers: { "X-Feedback-Voter": voterToken },
+          method: "POST",
+        },
+        requestOptions,
+      );
       const vote = parseVote(data);
-      if (!vote) throw invalidResponse("vote", 200);
+      if (!vote) throw invalidResponse("vote", status);
       return vote;
     },
   };
