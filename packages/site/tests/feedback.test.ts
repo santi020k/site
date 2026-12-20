@@ -1,0 +1,469 @@
+import assert from "node:assert/strict";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { after, before, describe, it, mock } from "node:test";
+import {
+  createLocalFeedbackVitePlugin,
+  createObservatoryFeedbackClient,
+  ObservatoryFeedbackError,
+  type PublicFeedbackItem,
+} from "../src/feedback/index.js";
+
+const VOTER = "voter-0123456789abcdef";
+const TURNSTILE = "turnstile-secret-token-value";
+
+interface RecordedRequest {
+  body: string | undefined;
+  headers: Headers;
+  method: string;
+  url: string;
+}
+
+function recordingFetcher(respond: (request: RecordedRequest) => Response | Promise<Response>): {
+  fetcher: typeof globalThis.fetch;
+  requests: RecordedRequest[];
+} {
+  const requests: RecordedRequest[] = [];
+  const fetcher: typeof globalThis.fetch = (input, init) => {
+    let url: string;
+    if (typeof input === "string") {
+      url = input;
+    } else if (input instanceof URL) {
+      url = input.href;
+    } else {
+      url = input.url;
+    }
+    const request: RecordedRequest = {
+      body: typeof init?.body === "string" ? init.body : undefined,
+      headers: new Headers(init?.headers),
+      method: init?.method ?? "GET",
+      url,
+    };
+    requests.push(request);
+    return Promise.resolve(respond(request));
+  };
+  return { fetcher, requests };
+}
+
+const IDEA = {
+  createdAt: "2026-12-18T00:00:00.000Z",
+  description: "Add keyboard shortcuts for every board action",
+  hasVoted: true,
+  id: "fb_1",
+  locale: "en",
+  status: "planned",
+  title: "Shortcuts",
+  updatedAt: "2026-12-18T01:00:00.000Z",
+  voteCount: 7,
+} satisfies PublicFeedbackItem;
+
+async function rejectsWithCode(
+  promise: Promise<unknown>,
+  code: string,
+  status?: number,
+): Promise<ObservatoryFeedbackError> {
+  try {
+    await promise;
+  } catch (error) {
+    assert.ok(error instanceof ObservatoryFeedbackError, `expected ObservatoryFeedbackError, got ${String(error)}`);
+    assert.equal(error.code, code);
+    if (status !== undefined) assert.equal(error.status, status);
+    return error;
+  }
+  assert.fail(`expected rejection with ${code}`);
+}
+
+describe("createObservatoryFeedbackClient", () => {
+  it("talks to the real Observatory project routes and unwraps the data envelope", async () => {
+    const { fetcher, requests } = recordingFetcher((request) => {
+      if (request.url.endsWith("/vote")) return Response.json({ data: { hasVoted: true, voteCount: 8 } });
+      if (request.method === "POST") {
+        return Response.json(
+          { data: { item: { id: "fb_2", isPrivate: true, moderationStatus: "pending" } } },
+          {
+            status: 201,
+          },
+        );
+      }
+      return Response.json({ data: { items: [IDEA, { id: 42 }, { ...IDEA, id: "fb_bad", status: "bogus" }] } });
+    });
+
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "https://observatory.santi020k.com/",
+      fetcher,
+      projectSlug: "coolstead",
+      voterToken: () => VOTER,
+    });
+
+    const items = await client.listPublicIdeas({ sort: "top", status: "planned" });
+    assert.deepEqual(items, [IDEA], "malformed items are dropped");
+    assert.equal(
+      requests[0]?.url,
+      "https://observatory.santi020k.com/api/feedback/projects/coolstead/items?sort=top&status=planned",
+    );
+    assert.equal(requests[0]?.headers.get("x-feedback-voter"), VOTER);
+
+    const submitted = await client.submitFeedback({
+      description: "  The fan RPM chart flickers after the Mac wakes.  ",
+      email: " person@example.com ",
+      locale: "en",
+      title: "Chart wake flicker",
+      turnstileToken: TURNSTILE,
+      type: "bug",
+    });
+    assert.deepEqual(submitted, { id: "fb_2", isPrivate: true, moderationStatus: "pending" });
+    const submitRequest = requests[1];
+    assert.equal(submitRequest?.url, "https://observatory.santi020k.com/api/feedback/projects/coolstead/items");
+    assert.equal(submitRequest?.headers.get("content-type"), "application/json");
+    assert.equal(submitRequest?.headers.get("cf-turnstile-response"), null, "Turnstile token goes in the body");
+    assert.deepEqual(JSON.parse(submitRequest?.body ?? "{}"), {
+      description: "The fan RPM chart flickers after the Mac wakes.",
+      email: "person@example.com",
+      locale: "en",
+      source: "website",
+      title: "Chart wake flicker",
+      turnstileToken: TURNSTILE,
+      type: "bug",
+    });
+
+    const vote = await client.toggleVote("fb 1/x");
+    assert.deepEqual(vote, { hasVoted: true, voteCount: 8 });
+    assert.equal(
+      requests[2]?.url,
+      "https://observatory.santi020k.com/api/feedback/projects/coolstead/items/fb%201%2Fx/vote",
+    );
+    assert.equal(requests[2]?.headers.get("x-feedback-voter"), VOTER);
+  });
+
+  it("keeps the same vote state when Observatory returns SQLite flags or JSON booleans", async () => {
+    for (const flag of [0, 1, false, true]) {
+      const vote = { hasVoted: flag, voteCount: flag ? 1 : 0 };
+      const expected = { hasVoted: Boolean(flag), voteCount: vote.voteCount };
+      const { fetcher } = recordingFetcher(({ method }) =>
+        Response.json({ data: method === "GET" ? { items: [{ ...IDEA, ...vote }] } : vote }),
+      );
+      const client = createObservatoryFeedbackClient({
+        apiBaseUrl: "",
+        fetcher,
+        projectSlug: "coolstead",
+        voterToken: VOTER,
+      });
+      assert.deepEqual(await client.toggleVote(IDEA.id), expected);
+      assert.deepEqual(await client.listPublicIdeas(), [{ ...IDEA, ...expected }]);
+    }
+  });
+
+  it("skips ideas with malformed voting data and rejects invalid vote receipts", async () => {
+    const malformed = [
+      ...[2, "0", null, undefined].map((hasVoted) => ({ hasVoted, voteCount: 1 })),
+      ...[-1, 0.5, Number.MAX_SAFE_INTEGER + 1, "7", null, undefined].map((voteCount) => ({
+        hasVoted: true,
+        voteCount,
+      })),
+    ];
+    for (const vote of malformed) {
+      const { fetcher } = recordingFetcher(({ method }) =>
+        Response.json({ data: method === "GET" ? { items: [IDEA, { ...IDEA, ...vote }] } : vote }),
+      );
+      const client = createObservatoryFeedbackClient({
+        apiBaseUrl: "",
+        fetcher,
+        projectSlug: "coolstead",
+        voterToken: VOTER,
+      });
+      assert.deepEqual(await client.listPublicIdeas(), [IDEA]);
+      await rejectsWithCode(client.toggleVote(IDEA.id), "INVALID_RESPONSE", 200);
+    }
+  });
+
+  it("supports same-origin base URLs and omits invalid voter tokens from list requests", async () => {
+    const { fetcher, requests } = recordingFetcher(() => Response.json({ data: { items: [] } }));
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "",
+      fetcher,
+      projectSlug: "doppel",
+      voterToken: "short",
+    });
+    assert.deepEqual(await client.listPublicIdeas(), []);
+    assert.equal(requests[0]?.url, "/api/feedback/projects/doppel/items");
+    assert.equal(requests[0]?.headers.has("x-feedback-voter"), false);
+  });
+
+  it("validates input locally without sending requests", async () => {
+    const { fetcher, requests } = recordingFetcher(() => Response.json({}));
+    assert.throws(() => createObservatoryFeedbackClient({ apiBaseUrl: "https://example.com", projectSlug: "../bad" }));
+
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "https://example.com",
+      fetcher,
+      projectSlug: "doppel",
+    });
+    await rejectsWithCode(
+      client.submitFeedback({ description: "Too short", locale: "en", title: "Hey", type: "idea" }),
+      "INVALID_FEEDBACK",
+      0,
+    );
+    await rejectsWithCode(client.toggleVote("fb_1"), "INVALID_VOTER", 0);
+    assert.equal(requests.length, 0);
+  });
+
+  it("maps Observatory error envelopes, non-JSON failures, and malformed success bodies", async () => {
+    const responses = [
+      Response.json(
+        { error: { code: "CAPTCHA_FAILED", message: "Spam protection could not verify." } },
+        { status: 403 },
+      ),
+      new Response("<html>Bad gateway</html>", { headers: { "Content-Type": "text/html" }, status: 502 }),
+      new Response("", { status: 500 }),
+      new Response("not json", { status: 200 }),
+      Response.json({ items: [] }),
+    ];
+    const { fetcher } = recordingFetcher(() => {
+      const next = responses.shift();
+      assert.ok(next);
+      return next;
+    });
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "https://example.com",
+      fetcher,
+      projectSlug: "doppel",
+    });
+    const submission = {
+      description: "Please add a dark mode toggle for the dashboard.",
+      locale: "en",
+      title: "Dark mode toggle",
+      turnstileToken: TURNSTILE,
+      type: "idea" as const,
+    };
+
+    const captcha = await rejectsWithCode(client.submitFeedback(submission), "CAPTCHA_FAILED", 403);
+    assert.equal(captcha.message, "Spam protection could not verify.");
+    assert.ok(!captcha.message.includes(TURNSTILE));
+
+    await rejectsWithCode(client.listPublicIdeas(), "HTTP_ERROR", 502);
+    await rejectsWithCode(client.listPublicIdeas(), "HTTP_ERROR", 500);
+    await rejectsWithCode(client.listPublicIdeas(), "INVALID_RESPONSE", 200);
+    await rejectsWithCode(client.listPublicIdeas(), "INVALID_RESPONSE", 200);
+  });
+
+  it("wraps network failures and never logs or leaks tokens", async () => {
+    const spies = (["debug", "error", "info", "log", "warn"] as const).map((method) =>
+      mock.method(globalThis.console, method, () => undefined),
+    );
+    try {
+      const client = createObservatoryFeedbackClient({
+        apiBaseUrl: "https://example.com",
+        fetcher: () => Promise.reject(new TypeError("fetch failed")),
+        projectSlug: "doppel",
+        voterToken: VOTER,
+      });
+      const failure = await rejectsWithCode(client.toggleVote("fb_1"), "NETWORK_ERROR", 0);
+      assert.ok(failure.cause instanceof TypeError);
+      const submitFailure = await rejectsWithCode(
+        client.submitFeedback({
+          description: "Please add a dark mode toggle for the dashboard.",
+          locale: "en",
+          title: "Dark mode toggle",
+          turnstileToken: TURNSTILE,
+          type: "idea",
+        }),
+        "NETWORK_ERROR",
+      );
+      for (const error of [failure, submitFailure]) {
+        const serialized = `${error.message} ${error.stack ?? ""} ${JSON.stringify(error)}`;
+        assert.ok(!serialized.includes(VOTER));
+        assert.ok(!serialized.includes(TURNSTILE));
+      }
+      for (const spy of spies) assert.equal(spy.mock.callCount(), 0);
+    } finally {
+      for (const spy of spies) spy.mock.restore();
+    }
+  });
+
+  it("times out slow requests and honours caller AbortSignals", async () => {
+    const hangingFetcher: typeof globalThis.fetch = (_input, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      });
+    const timed = createObservatoryFeedbackClient({
+      apiBaseUrl: "https://example.com",
+      fetcher: hangingFetcher,
+      projectSlug: "doppel",
+      timeoutMs: 20,
+    });
+    await rejectsWithCode(timed.listPublicIdeas(), "TIMEOUT", 0);
+
+    const withoutTimeout = createObservatoryFeedbackClient({
+      apiBaseUrl: "https://example.com",
+      fetcher: hangingFetcher,
+      projectSlug: "doppel",
+      timeoutMs: 0,
+    });
+    const controller = new AbortController();
+    const pending = withoutTimeout.getProjectConfig({ signal: controller.signal });
+    controller.abort(new DOMException("User navigated away", "AbortError"));
+    await assert.rejects(pending, (error: unknown) => error instanceof DOMException && error.name === "AbortError");
+
+    let called = false;
+    const preAborted = createObservatoryFeedbackClient({
+      apiBaseUrl: "https://example.com",
+      fetcher: () => {
+        called = true;
+        return Promise.resolve(Response.json({}));
+      },
+      projectSlug: "doppel",
+    });
+    await assert.rejects(preAborted.listPublicIdeas({ signal: AbortSignal.abort() }), { name: "AbortError" });
+    assert.equal(called, false);
+  });
+});
+
+describe("createLocalFeedbackVitePlugin", () => {
+  let server: Server;
+  let origin: string;
+
+  before(async () => {
+    const plugin = createLocalFeedbackVitePlugin({
+      displayName: "Coolstead",
+      locales: ["en", "es"],
+      projectSlug: "coolstead",
+      seedItems: [
+        { ...IDEA, id: "older", voteCount: 2 },
+        { ...IDEA, createdAt: "2026-12-19T00:00:00.000Z", id: "newer", status: "under_review", voteCount: 1 },
+      ],
+    });
+    assert.equal(plugin.apply, "serve");
+    assert.equal(plugin.name, "santi-site-local-feedback:coolstead");
+
+    const handlers: ((req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) => void)[] = [];
+    plugin.configureServer({ middlewares: { use: (handler) => handlers.push(handler) } });
+    server = createServer((request, response) => {
+      const handler = handlers[0];
+      assert.ok(handler);
+      handler(request, response, () => {
+        response.writeHead(418);
+        response.end("next");
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    assert.ok(address && typeof address === "object");
+    origin = `http://127.0.0.1:${address.port}`;
+  });
+
+  after(async () => {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+
+  it("serves the Observatory contract end to end for the typed client", async () => {
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: origin, projectSlug: "coolstead", voterToken: VOTER });
+
+    assert.deepEqual(await client.getProjectConfig(), {
+      displayName: "Coolstead",
+      locales: ["en", "es"],
+      slug: "coolstead",
+      turnstileEnabled: false,
+      turnstileSiteKey: null,
+    });
+
+    assert.deepEqual(
+      (await client.listPublicIdeas()).map((item) => item.id),
+      ["older", "newer"],
+    );
+    assert.deepEqual(
+      (await client.listPublicIdeas({ sort: "new" })).map((item) => item.id),
+      ["newer", "older"],
+    );
+    assert.deepEqual(
+      (await client.listPublicIdeas({ status: "under_review" })).map((item) => item.id),
+      ["newer"],
+    );
+
+    assert.deepEqual(await client.toggleVote("newer"), { hasVoted: true, voteCount: 2 });
+    const afterVote = await client.listPublicIdeas({ sort: "new" });
+    assert.equal(afterVote[0]?.hasVoted, true);
+    const other = createObservatoryFeedbackClient({
+      apiBaseUrl: origin,
+      projectSlug: "coolstead",
+      voterToken: `${VOTER}-other`,
+    });
+    const [sameIdea] = await other.listPublicIdeas({ status: "under_review" });
+    assert.equal(sameIdea?.hasVoted, false);
+    assert.equal(sameIdea?.voteCount, 2);
+    assert.deepEqual(await client.toggleVote("newer"), { hasVoted: false, voteCount: 1 });
+    await rejectsWithCode(client.toggleVote("missing"), "FEEDBACK_NOT_FOUND", 404);
+
+    const submitted = await client.submitFeedback({
+      description: "Let me export the roadmap as CSV please.",
+      locale: "es",
+      title: "CSV export",
+      type: "idea",
+    });
+    assert.equal(submitted.isPrivate, false);
+    assert.equal(submitted.moderationStatus, "pending");
+    assert.equal((await client.listPublicIdeas()).length, 2, "pending ideas are not listed publicly");
+
+    await rejectsWithCode(
+      client.submitFeedback({
+        description: "Let me export the roadmap as CSV please.",
+        locale: "fr",
+        title: "CSV export",
+        type: "idea",
+      }),
+      "INVALID_LOCALE",
+      400,
+    );
+  });
+
+  it("keeps bug reports and messages off the public board", async () => {
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: origin, projectSlug: "coolstead" });
+    const publicIdeas = await client.listPublicIdeas();
+    for (const type of ["bug", "message"] as const) {
+      const receipt = await client.submitFeedback({
+        description: "I need help exporting data from the dashboard.",
+        email: "person@example.com",
+        locale: "en",
+        title: "Export issue",
+        type,
+      });
+      assert.equal(receipt.isPrivate, true);
+      assert.equal(receipt.moderationStatus, "pending");
+    }
+    assert.deepEqual(await client.listPublicIdeas(), publicIdeas);
+  });
+
+  it("rejects invalid bodies, missing voters, and leaves other routes to the next middleware", async () => {
+    const items = `${origin}/api/feedback/projects/coolstead/items`;
+    const invalidJson = await fetch(items, { body: "{nope", method: "POST" });
+    assert.equal(invalidJson.status, 400);
+    assert.deepEqual(await invalidJson.json(), {
+      error: { code: "INVALID_FEEDBACK", message: "The feedback submission is invalid." },
+    });
+
+    const tooLarge = await fetch(items, { body: JSON.stringify({ title: "x".repeat(40_000) }), method: "POST" });
+    assert.equal(tooLarge.status, 413);
+
+    const honeypot = await fetch(items, {
+      body: JSON.stringify({
+        description: "Totally legitimate feedback text here.",
+        locale: "en",
+        title: "Legit idea",
+        type: "idea",
+        website: "https://spam.example",
+      }),
+      method: "POST",
+    });
+    assert.equal(honeypot.status, 400);
+
+    const noVoter = await fetch(`${items}/older/vote`, { method: "POST" });
+    assert.equal(noVoter.status, 400);
+    assert.equal(((await noVoter.json()) as { error: { code: string } }).error.code, "INVALID_VOTER");
+
+    const otherProject = await fetch(`${origin}/api/feedback/projects/doppel/items`);
+    assert.equal(otherProject.status, 418);
+    const prefixLookalike = await fetch(`${origin}/api/feedback/projects/coolstead-evil/items`);
+    assert.equal(prefixLookalike.status, 418);
+    const unknown = await fetch(`${items}/older`, { method: "DELETE" });
+    assert.equal(unknown.status, 404);
+  });
+});

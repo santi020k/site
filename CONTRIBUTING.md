@@ -23,7 +23,7 @@ pnpm dev:website
 pnpm verify
 ```
 
-Use `pnpm commit` for Conventional Commits. All four publishable packages share one fixed release version under `quality release`.
+Use `pnpm commit` for Conventional Commits. Only `@santi020k/site` is published.
 
 ## Website deployment
 
@@ -79,21 +79,21 @@ Releases are automatic. Describe every change that package consumers can observe
 [`.changeset`](.changeset), in the same pull request as the change:
 
 ```sh
-quality release add minor -p @santi020k/site-verify -m "What changed and how to adopt it"
+quality release add minor -p @santi020k/site -m "What changed and how to adopt it"
 quality release status
 ```
 
-The four packages share one version, so one change file moves all of them. The **Release** workflow does the rest:
+The **Release** workflow does the rest:
 
 1. On each pull request, its summary shows what merging would release.
-2. After each merge to `main`, it applies the pending change files on `release/next`: the new version in every
-   `package.json`, each package's `CHANGELOG.md`, and the lockfile. It opens or updates the release pull request and
+2. After each merge to `main`, it applies the pending change files on `release/next`: updating
+   `packages/site/package.json`, the changelog and the lockfile. It opens or updates the release pull request and
    starts CI on that branch. While change files are pending, the workflow waits for the version bump
    so it cannot publish new code under the previous version.
 3. Merging the release pull request publishes the version. The workflow runs `pnpm verify` and
    `pnpm run check:consumer` on the merged commit. It installs the packed modules in a clean project,
-   publishes the exact tarballs to npm through trusted publishing in the `production` environment, waits until npm
-   serves them, then creates the annotated `v<version>` tag and the GitHub Release.
+   publishes the package to npm through trusted publishing in the `production` environment, waits until npm
+   serves it, then creates the annotated `v<version>` tag and the GitHub Release.
 
 Never create, move, or delete a version tag by hand. When a run stops partway, run the workflow again: Quality reads the
 tag, the GitHub Release, and npm first, and continues from what already exists.
@@ -116,5 +116,5 @@ tag, the GitHub Release, and npm first, and continues from what already exists.
 
   Then run the Release workflow again. Quality skips the versions that npm already has, and creates the tag and the
   GitHub Release.
-- On npmjs.com, add this trusted publisher to every package: owner `santi020k`, repository `site`, workflow `release.yml`,
+- On npmjs.com, configure the trusted publisher for `@santi020k/site` with owner `santi020k`, repository `site`, workflow `release.yml`,
   environment `production`.

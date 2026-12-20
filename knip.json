@@ -7,20 +7,13 @@
         "src/pages/**/*.astro",
         "tests/**/*.ts",
         "scripts/consumer/verify.mjs",
+        "scripts/consumer/browser.ts",
+        "scripts/consumer/standalone.mjs",
         "scripts/consumer/src/pages/index.astro"
       ]
     },
-    "packages/site-astro": {
-      "entry": ["src/index.ts", "components/**/*.astro", "tests/**/*.test.ts"]
-    },
-    "packages/site-feedback": {
-      "entry": ["src/index.ts", "tests/**/*.test.ts"]
-    },
-    "packages/site-verify": {
-      "entry": ["src/index.ts", "tests/**/*.test.ts"]
-    },
-    "packages/site-brand": {
-      "entry": ["src/index.ts", "tests/**/*.test.ts"]
+    "packages/site": {
+      "entry": ["src/*/index.ts", "components/**/*.astro", "tests/**/*.test.ts"]
     }
   },
   "ignoreBinaries": ["quality"],

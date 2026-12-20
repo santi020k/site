@@ -105,7 +105,7 @@
       }
     },
     {
-      "includes": ["packages/site-astro/**"],
+      "includes": ["packages/site/**"],
       "linter": {
         "domains": {
           "astro": "recommended"
@@ -140,7 +140,7 @@
       "includes": [
         "apps/website/**/*.astro",
         "apps/website/src/content.config.ts",
-        "packages/site-astro/components/**/*.astro"
+        "packages/site/components/**/*.astro"
       ],
       "linter": {
         "rules": {
@@ -161,7 +161,7 @@
       }
     },
     {
-      "includes": ["packages/site-verify/src/preview.ts", "packages/site-verify/src/audit.ts"],
+      "includes": ["packages/site/src/verify/preview.ts", "packages/site/src/verify/audit.ts"],
       "linter": {
         "rules": {
           "performance": {
@@ -171,7 +171,7 @@
       }
     },
     {
-      "includes": ["apps/website/src/styles/*.css", "packages/site-astro/styles/*.css"],
+      "includes": ["apps/website/src/styles/*.css", "packages/site/styles/*.css"],
       "linter": {
         "rules": {
           "complexity": {

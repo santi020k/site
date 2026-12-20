@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
-import { auditBuiltSite, createStaticPreviewServer } from "@santi020k/site-verify";
+import { auditBuiltSite, createStaticPreviewServer } from "@santi020k/site/verify";
 
 const { packageVersion, sitePackages } = JSON.parse(readFileSync("packages.json", "utf8"));
 
 await Promise.all(
   sitePackages.map(async ({ name, exports }) => {
-    const manifest = JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8"));
-    assert.equal(manifest.version, packageVersion, name);
-    if (name === "@santi020k/site-astro") {
-      assert.equal(manifest.dependencies["@santi020k/site-feedback"], packageVersion);
-    }
     const api = await import(name);
     for (const key of exports) {
       // Both Astro components are imported and rendered by the sample page.
@@ -43,4 +38,4 @@ try {
 } finally {
   preview.close();
 }
-console.log(`Verified ${sitePackages.length} installed Site packages at ${packageVersion}`);
+console.log(`Verified ${sitePackages.length} installed Site modules at ${packageVersion}`);

@@ -6,12 +6,14 @@ export const siteName = "Site by santi020k";
 const siteUrl = "https://site.santi020k.com";
 export const repositoryUrl = "https://github.com/santi020k/site";
 
+export const npmUrl = "https://www.npmjs.com/package/@santi020k/site";
+
 const homeDescription =
   "Shared Astro integration, Lumen UI document shell, Observatory feedback kit, artifact verification, and brand asset generators.";
 const quickstartDescription =
-  "Set up Site in six steps. Install the packages, configure Astro 7, wrap the layout, generate icons, audit the build and test with Playwright.";
+  "Set up Site in six steps. Install Site, configure Astro 7, wrap the layout, generate icons, audit the build and test with Playwright.";
 const packagesDescription =
-  "Four modular ESM packages covering Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.";
+  "One npm package with four modules for Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.";
 const privacyDescription =
   "Privacy policy for Site by santi020k documentation, demonstrating the shared LegalShell component.";
 
@@ -66,7 +68,7 @@ export const quickstartPage = siteCatalog.page({
 export const packagesPage = siteCatalog.page({
   description: packagesDescription,
   image: {
-    alt: `${siteName} — four focused site packages`,
+    alt: `${siteName} — four Site modules`,
     height: 630,
     output: "packages.webp",
     width: 1200,
@@ -146,10 +148,10 @@ export const homeStructuredData = composeJsonLd(
     description: homeDescription,
     image: `${siteUrl}/og/home.webp`,
     license: `${repositoryUrl}/blob/main/LICENSE`,
-    name: "@santi020k/site-astro",
+    name: "@santi020k/site",
     programmingLanguage: "TypeScript",
     runtimePlatform: "Astro",
-    sameAs: [repositoryUrl],
+    sameAs: [repositoryUrl, npmUrl],
     url: siteUrl,
   }),
 );
@@ -187,6 +189,10 @@ export const privacyStructuredData = composeJsonLd(
   author,
 );
 
+export function moduleSource(pkg: SitePackageSummary) {
+  return `${repositoryUrl}/tree/main/packages/site/src/${pkg.name.split("/").at(-1)}`;
+}
+
 export function packageStructuredData(pkg: SitePackageSummary) {
   const url = `${siteUrl}/packages/${pkg.slug}/`;
   return composeJsonLd(
@@ -201,7 +207,8 @@ export function packageStructuredData(pkg: SitePackageSummary) {
       "@id": `${url}#software`,
       "@type": "SoftwareSourceCode",
       author,
-      codeRepository: `${repositoryUrl}/tree/main/packages/${pkg.slug}`,
+      codeRepository: moduleSource(pkg),
+      sameAs: [npmUrl],
       description: pkg.description,
       license: `${repositoryUrl}/blob/main/LICENSE`,
       name: pkg.name,

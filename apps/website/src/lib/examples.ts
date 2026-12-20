@@ -3,26 +3,27 @@ import { packageVersion } from "./packages";
 // Quickstart code samples. They live in a module because Astro frontmatter cannot hold a template literal with a
 // "---" line, which every .astro sample has.
 
+const installTools = `npm install @santi020k/lumen-astro@6 @santi020k/og@2 @astrojs/sitemap @astrojs/markdown-satteri
+npm install -D sharp@0.35.6 @playwright/test @axe-core/playwright
+npx playwright install chromium`;
+
 export const installItems = [
   {
-    code: `git clone https://github.com/santi020k/site.git ../site
-(cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local)`,
-    label: "1. Build",
+    code: `npm install @santi020k/site
+${installTools}`,
+    label: "npm",
     language: "shell",
-    value: "build",
+    value: "npm",
   },
   {
-    code: `dir=./vendor/site-${packageVersion}
-mkdir -p "$dir"
-cp ../site/dist/${packageVersion}/*.tgz "$dir/"
-npm install "$dir"/santi020k-site-astro.tgz "$dir"/santi020k-site-feedback.tgz @santi020k/lumen-astro@6 @santi020k/og@2
-npm install @astrojs/sitemap @astrojs/markdown-satteri
-npm install -D "$dir"/santi020k-site-verify.tgz "$dir"/santi020k-site-brand.tgz
-npm install -D @playwright/test @axe-core/playwright
-npx playwright install chromium`,
-    label: "2. Install",
+    code: `(cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local)
+mkdir -p vendor
+cp ../site/dist/${packageVersion}/santi020k-site.tgz vendor/
+npm install ./vendor/santi020k-site.tgz
+${installTools}`,
+    label: "Local build",
     language: "shell",
-    value: "install",
+    value: "local",
   },
 ] as const;
 
@@ -30,7 +31,7 @@ export const configItems = [
   {
     code: `import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
-import { santiSite, scrollableTables } from "@santi020k/site-astro";
+import { santiSite, scrollableTables } from "@santi020k/site/astro";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
@@ -56,7 +57,7 @@ export default defineConfig({
 export const layoutItems = [
   {
     code: `---
-import SiteDocument from "@santi020k/site-astro/components/SiteDocument.astro";
+import SiteDocument from "@santi020k/site/astro/components/SiteDocument.astro";
 import type { PageMetadata } from "@santi020k/og/metadata";
 import routeManifest from "../../public/og/manifest.json";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -85,7 +86,7 @@ interface Props {
   },
   {
     code: `---
-import LegalShell from "@santi020k/site-astro/components/LegalShell.astro";
+import LegalShell from "@santi020k/site/astro/components/LegalShell.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { privacyPage } from "../lib/seo";
 ---
@@ -105,7 +106,7 @@ import { privacyPage } from "../lib/seo";
 export const iconItems = [
   {
     code: `import { fileURLToPath } from "node:url";
-import { writeIconSet } from "@santi020k/site-brand";
+import { writeIconSet } from "@santi020k/site/brand";
 
 // Writes mask-icon.svg, maskable-icon.svg, and a 180×180 apple-touch-icon.png next to the favicon.
 await writeIconSet({
@@ -134,7 +135,7 @@ export const auditItems = [
   {
     code: `import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { auditBuiltSite } from "@santi020k/site-verify";
+import { auditBuiltSite } from "@santi020k/site/verify";
 
 const result = await auditBuiltSite({
   distDir: fileURLToPath(new URL("../dist", import.meta.url)),
@@ -174,7 +175,7 @@ export default defineConfig({
     value: "config",
   },
   {
-    code: `import { createStaticPreviewServer } from "@santi020k/site-verify";
+    code: `import { createStaticPreviewServer } from "@santi020k/site/verify";
 
 // Serves dist like Cloudflare static assets: 404.html for missing routes, the headers from
 // dist/_headers (your production CSP included), and never a file outside dist.
@@ -186,7 +187,7 @@ createStaticPreviewServer("dist").listen(4398, "127.0.0.1");`,
   {
     code: `import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { runRouteContract } from "@santi020k/site-verify";
+import { runRouteContract } from "@santi020k/site/verify";
 
 const routes = ["/", "/pricing/", "/privacy/"];
 

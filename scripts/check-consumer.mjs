@@ -8,6 +8,7 @@ import { packageVersion, sitePackages } from "../apps/website/src/lib/packages.t
 const website = "apps/website";
 const dependencies = [
   "astro",
+  "sharp",
   "@astrojs/markdown-satteri",
   "@astrojs/sitemap",
   "@santi020k/lumen-astro",
@@ -20,10 +21,9 @@ const external = dependencies.map((name) => {
 
 const cwd = mkdtempSync(join(tmpdir(), "site-consumer-"));
 try {
-  const tarballs = sitePackages.map(({ slug }) => `santi020k-${slug}.tgz`);
-  for (const file of tarballs) {
-    cpSync(join("dist", packageVersion, file), join(cwd, file));
-  }
+  const tarball = "santi020k-site.tgz";
+  const registry = process.argv.includes("--registry");
+  if (!registry) cpSync(join("dist", packageVersion, tarball), join(cwd, tarball));
   cpSync(join(website, "scripts/consumer"), cwd, { recursive: true });
   for (const file of [
     "astro.config.mjs",
@@ -39,11 +39,18 @@ try {
   writeFileSync(join(cwd, "packages.json"), JSON.stringify({ packageVersion, sitePackages }));
 
   const options = { cwd, stdio: "inherit", env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" } };
+  const flags = ["--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"];
+  execFileSync("npm", ["install", ...flags, registry ? `@santi020k/site@${packageVersion}` : `./${tarball}`], options);
+  execFileSync(process.execPath, ["standalone.mjs"], options);
+  // Compile a browser-only client before Astro or any Node declarations are installed.
+  const tsc = join(process.cwd(), "node_modules/typescript/bin/tsc");
   execFileSync(
-    "npm",
-    ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund", ...external, ...tarballs],
+    process.execPath,
+    [tsc, "--strict", "--noEmit", "--target", "ES2023", "--module", "NodeNext", "browser.ts"],
     options,
   );
+  execFileSync("npm", ["install", ...flags, ...external], options);
+  execFileSync("npm", ["ci", ...flags], options);
   execFileSync(process.execPath, ["scripts/generate-icons.mjs"], options);
   execFileSync(join(cwd, "node_modules/.bin/astro"), ["build"], options);
   execFileSync(process.execPath, ["verify.mjs"], options);
