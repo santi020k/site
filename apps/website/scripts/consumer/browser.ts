@@ -2,7 +2,8 @@ import { createBrowserVoterToken, createObservatoryFeedbackClient } from "@santi
 
 const client = createObservatoryFeedbackClient({
   apiBaseUrl: window.location.origin,
+  maxResponseBytes: 4 * 1024 * 1024,
   projectSlug: "site",
   voterToken: createBrowserVoterToken("site.feedback.voter"),
 });
-void client.getProjectConfig({ timeoutMs: 5_000 });
+void client.getProjectConfig({ maxResponseBytes: 16_384, timeoutMs: 5_000 });
