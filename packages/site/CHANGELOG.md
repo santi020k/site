@@ -2,6 +2,12 @@
 
 The [earlier module histories](https://github.com/santi020k/site/tree/main/docs/history) cover changes through 0.4.0.
 
+## 0.8.0
+
+### Minor Changes
+
+- Set `maxResponseBytes` on a feedback client or a single call to cap the response before JSON parsing. Oversized replies, including HTTP errors, reject with `RESPONSE_TOO_LARGE` and preserve the HTTP status. Existing clients keep their current behavior until they set a limit. ([#11](https://github.com/santi020k/site/pull/11))
+
 ## 0.7.0
 
 ### Minor Changes
