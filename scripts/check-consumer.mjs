@@ -3,6 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { packageVersion, sitePackages } from "../apps/website/src/lib/packages.ts";
+import { checkContract } from "./check-contract.mjs";
 
 // Resolve the website's exact dependencies without installing workspace links into the consumer.
 const website = "apps/website";
@@ -58,8 +59,9 @@ try {
 
   // Compare every published module with the packed build. Copy declarations out of
   // node_modules so TypeScript cannot deduplicate two packages with the same version.
-  execFileSync("npm", ["install", ...flags, "previous-site@npm:@santi020k/site@0.6.0"], options);
+  execFileSync("npm", ["install", ...flags, "previous-site@npm:@santi020k/site@0.7.0"], options);
   cpSync(join(cwd, "node_modules/previous-site/dist"), join(cwd, "previous"), { recursive: true });
+  checkContract(cwd, "@santi020k/site", "previous-site", "previous");
   const checks = ["astro", "feedback", "brand", "verify"].map(
     (name) =>
       `type ${name} = Compatible<typeof import("./previous/${name}/index.js"), typeof import("@santi020k/site/${name}")>;`,
@@ -87,7 +89,7 @@ try {
     ],
     options,
   );
-  console.log("Checked packed Site exports against 0.6.0.");
+  console.log("Checked packed Site exports against 0.7.0.");
 } finally {
   rmSync(cwd, { force: true, recursive: true });
 }

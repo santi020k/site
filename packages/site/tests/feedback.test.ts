@@ -353,6 +353,93 @@ describe("createObservatoryFeedbackClient", () => {
     }
   });
 
+  it("limits response bytes before parsing and lets one request override the client limit", async () => {
+    const payload = JSON.stringify({ data: { items: [{ ...IDEA, title: "Café ☕" }] } });
+    const size = new TextEncoder().encode(payload).byteLength;
+    const { fetcher } = recordingFetcher(
+      () =>
+        new Response(payload, {
+          headers: { "Content-Length": "1" },
+          status: 202,
+        }),
+    );
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "",
+      fetcher,
+      maxResponseBytes: size - 1,
+      projectSlug: "site",
+    });
+    await rejectsWithCode(client.listPublicIdeas(), "RESPONSE_TOO_LARGE", 202);
+    assert.equal((await client.listPublicIdeas({ maxResponseBytes: size }))[0]?.title, "Café ☕");
+    await rejectsWithCode(client.listPublicIdeas(), "RESPONSE_TOO_LARGE", 202);
+  });
+
+  it("cancels a declared oversized error before reading and never includes its body", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        cancel() {
+          cancelled = true;
+          throw new Error("private content");
+        },
+        pull() {
+          assert.fail("the declared length already exceeds the limit");
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const { fetcher } = recordingFetcher(
+      () =>
+        new Response(body, {
+          headers: { "Content-Length": "99999" },
+          status: 429,
+        }),
+    );
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "site" });
+    const error = await rejectsWithCode(client.getProjectConfig({ maxResponseBytes: 128 }), "RESPONSE_TOO_LARGE", 429);
+    assert.equal(cancelled, true);
+    assert.equal(body.locked, false);
+    assert.equal(error.cause, undefined);
+    assert.doesNotMatch(error.message, /private content/u);
+  });
+
+  it("stops on cumulative streamed bytes, including compressed responses, without waiting for cleanup", {
+    timeout: 2000,
+  }, async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1, 2]));
+        controller.enqueue(new Uint8Array([3, 4]));
+      },
+      cancel() {
+        cancelled = true;
+        return new Promise<void>(() => {
+          /* Simulate a pending cancellation on a clone. */
+        });
+      },
+    });
+    const headers = { "Content-Encoding": "gzip", "Content-Length": "800" };
+    const replies = [new Response(body, { headers }), new Response('{"data":{"items":[]}}', { headers })];
+    const { fetcher } = recordingFetcher(() => replies.shift() ?? Response.error());
+    const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "site" });
+    await rejectsWithCode(client.listPublicIdeas({ maxResponseBytes: 3 }), "RESPONSE_TOO_LARGE", 200);
+    assert.equal(cancelled, true);
+    assert.equal(body.locked, false);
+    assert.deepEqual(await client.listPublicIdeas({ maxResponseBytes: 64 }), []);
+  });
+
+  it("rejects invalid response limits before starting the transport", async () => {
+    const { fetcher, requests } = recordingFetcher(() => Response.error());
+    const options = { apiBaseUrl: "", fetcher, projectSlug: "site" };
+    const client = createObservatoryFeedbackClient(options);
+    for (const maxResponseBytes of [0, -1, 1.1, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      assert.throws(() => createObservatoryFeedbackClient({ ...options, maxResponseBytes }), RangeError);
+      await assert.rejects(client.getProjectConfig({ maxResponseBytes }), RangeError);
+    }
+    assert.equal(requests.length, 0);
+  });
+
   it("limits one call through the last response byte and cancels stalled bodies", async () => {
     let cancelled = 0;
     const stream = new ReadableStream<Uint8Array>({

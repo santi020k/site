@@ -52,6 +52,8 @@ export interface ToggleVoteResult {
 }
 
 export interface FeedbackRequestOptions {
+  /** Override the maximum number of response bytes for this call, including error responses. */
+  maxResponseBytes?: number;
   signal?: AbortSignal;
   /** Override the client timeout for this call, including the response body. Zero disables it. */
   timeoutMs?: number;
@@ -66,6 +68,8 @@ export interface FeedbackClientOptions {
   /** Observatory origin, e.g. `https://observatory.example.com`. Use `""` for same-origin `/api/feedback` routes. */
   apiBaseUrl: string;
   fetcher?: typeof globalThis.fetch;
+  /** Optional byte limit for the decoded response stream before JSON parsing. */
+  maxResponseBytes?: number;
   projectSlug: string;
   /** Abort requests that take longer than this many milliseconds. Defaults to 10000; `0` disables the timeout. */
   timeoutMs?: number;
@@ -86,7 +90,7 @@ export interface ObservatoryFeedbackClient {
 /**
  * Error thrown by the feedback client. `code` is the Observatory error code (e.g. `CAPTCHA_FAILED`,
  * `SUBMISSION_RATE_LIMITED`) or a client code: `HTTP_ERROR`, `INVALID_FEEDBACK`, `INVALID_RESPONSE`,
- * `INVALID_VOTER`, `NETWORK_ERROR`, `TIMEOUT`. `status` is `0` when no HTTP response was received.
+ * `INVALID_VOTER`, `NETWORK_ERROR`, `RESPONSE_TOO_LARGE`, `TIMEOUT`. `status` is `0` when no HTTP response was received.
  */
 export class ObservatoryFeedbackError extends Error {
   readonly code: string;
@@ -222,8 +226,21 @@ function validateTimeout(ms: number): number {
   return ms;
 }
 
+function validateByteLimit(bytes: number | undefined): number | undefined {
+  if (bytes !== undefined && (!Number.isSafeInteger(bytes) || bytes < 1)) {
+    throw new RangeError("maxResponseBytes must be a positive safe integer");
+  }
+  return bytes;
+}
+
+class ResponseTooLarge extends ObservatoryFeedbackError {
+  constructor(status: number) {
+    super("Observatory feedback response exceeds the byte limit", { code: "RESPONSE_TOO_LARGE", status });
+  }
+}
+
 // A custom fetcher can return a stream independent of the request signal.
-async function readText(response: Response, signal: AbortSignal): Promise<string> {
+async function readText(response: Response, signal: AbortSignal, limit: number | undefined): Promise<string> {
   if (!response.body) return "";
   const reader = response.body.getReader();
   const cancel = () => {
@@ -232,12 +249,30 @@ async function readText(response: Response, signal: AbortSignal): Promise<string
   signal.addEventListener("abort", cancel, { once: true });
   const decoder = new TextDecoder();
   let text = "";
+  let bytes = 0;
   try {
+    // A compressed Content-Length measures the encoded body. Count the bytes Fetch actually exposes.
+    const declared = response.headers.get("Content-Length");
+    if (
+      limit !== undefined &&
+      !response.headers.has("Content-Encoding") &&
+      declared &&
+      /^\d+$/u.test(declared) &&
+      Number(declared) > limit
+    ) {
+      cancel();
+      throw new ResponseTooLarge(response.status);
+    }
     for (;;) {
       // biome-ignore lint/performance/noAwaitInLoops: read in order so split UTF-8 characters decode correctly.
       const chunk = await reader.read();
       signal.throwIfAborted();
       if (chunk.done) return text + decoder.decode();
+      bytes += chunk.value.byteLength;
+      if (limit !== undefined && bytes > limit) {
+        cancel();
+        throw new ResponseTooLarge(response.status);
+      }
       text += decoder.decode(chunk.value, { stream: true });
     }
   } finally {
@@ -252,6 +287,7 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
   // Resolve fetch lazily so polyfills/test doubles installed later still apply.
   const fetcher = options.fetcher ?? ((input, init) => globalThis.fetch(input, init));
   const defaultTimeout = validateTimeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const defaultLimit = validateByteLimit(options.maxResponseBytes);
 
   const readVoterToken = (): string | undefined => {
     const raw = typeof options.voterToken === "function" ? options.voterToken() : options.voterToken;
@@ -269,6 +305,7 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
     requestOptions: FeedbackRequestOptions,
   ): Promise<{ data: Record<string, unknown>; status: number }> => {
     const timeoutMs = validateTimeout(requestOptions.timeoutMs ?? defaultTimeout);
+    const limit = validateByteLimit(requestOptions.maxResponseBytes ?? defaultLimit);
     const external = requestOptions.signal;
     external?.throwIfAborted();
 
@@ -306,7 +343,7 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
       }
       status = response.status;
       ok = response.ok;
-      return readText(response, signal);
+      return readText(response, signal, limit);
     };
 
     let rejectAbort: (reason: unknown) => void;
@@ -327,11 +364,17 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
         });
       }
       if (external?.aborted) throw external.reason;
-      throw new ObservatoryFeedbackError("Observatory feedback request failed before a response was received", {
-        cause: error,
-        code: "NETWORK_ERROR",
-        status,
-      });
+      if (error instanceof ResponseTooLarge) throw error;
+      throw new ObservatoryFeedbackError(
+        status
+          ? "Observatory feedback response could not be read"
+          : "Observatory feedback request failed before a response was received",
+        {
+          cause: error,
+          code: "NETWORK_ERROR",
+          status,
+        },
+      );
     } finally {
       signal.removeEventListener("abort", onAbort);
       clearTimeout(timer);

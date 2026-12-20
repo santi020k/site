@@ -6,17 +6,19 @@
 and verification modules in `@santi020k/site`. Keep the four subpaths and the existing documentation
 URLs. [0.6.0](https://github.com/santi020k/site/releases/tag/v0.6.0) added the browser voter provider
 and fixed local development routing for feedback.
+[0.7.0](https://github.com/santi020k/site/releases/tag/v0.7.0) added per-call feedback deadlines.
+Keep the ten-second default and preserve caller cancellation throughout the response body.
 
-## 0.7.0 · Feedback deadlines
+## 0.8.0 · Feedback response limits
 
-Keep the client default of ten seconds. Allow a single request to override that limit. Cover a stalled
-body, a late response, caller cancellation and a submission accepted without a receipt. A timeout
-leaves delivery uncertain, so callers should preserve drafts and avoid automatic resubmission.
+Limit large replies per client or per request. Keep existing clients unlimited by default. Test
+UTF-8 byte counts, compressed responses, inaccurate lengths, HTTP errors and stream cancellation.
+A submission may succeed even when the client cannot read its receipt.
 
-Run `pnpm check` and `pnpm run check:consumer`. The consumer check installs the packed package alone
-and compiles the browser client. It then builds and audits an Astro site, checks the production preview,
-and compares the exported values of all four modules against 0.6.0 using TypeScript. The previous
-package is installed only in the temporary consumer after its standalone checks.
+Run `pnpm check` and `pnpm run check:consumer`. The latter installs the archive, compiles the
+browser client and builds, audits and previews an Astro site before installing the 0.7.0 baseline.
+Compare values and types in all four modules, component props, published asset paths, engine
+requirements and peer dependencies. Review CSS behavior and icon names separately.
 
 ## 1.0.0 · Compatibility
 
