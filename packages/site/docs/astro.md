@@ -41,7 +41,9 @@ export default defineConfig({
   startup JavaScript and stay cacheable across deploys. It relies on Vite 8's Rolldown `codeSplitting`, which is why
   the package's `astro` peer range starts at Astro 7.
 - `observatory` only changes `astro dev`. `astro build`, `astro preview`, and `astro sync` get no feedback plugin and
-  no proxy.
+  no proxy. When the mock or proxy is active, `astro dev` changes `trailingSlash: "always"` to
+  `"ignore"` for the entire dev server. This lets requests such as `/api/feedback/projects/coolstead/config`
+  reach Vite. Use `astro preview` to check the production slash policy.
   - `localMock: true` installs `createLocalFeedbackVitePlugin` from `@santi020k/site/feedback`, which mirrors
     `/api/feedback/projects/<projectSlug>/*` in memory (optional `seedItems`, `locales`).
   - Otherwise `apiOrigin` proxies `/api/feedback` (and nothing else under `/api`) to that origin.

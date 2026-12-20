@@ -23,19 +23,35 @@ interface CapturedVite {
   server?: { proxy?: Record<string, string> };
 }
 
-function runSetup(integration: AstroIntegration, command: Command): CapturedVite {
+type SlashPolicy = "always" | "ignore" | "never";
+
+interface CapturedSetup {
+  trailingSlash?: SlashPolicy;
+  vite?: CapturedVite;
+}
+
+function runConfig(
+  integration: AstroIntegration,
+  command: Command,
+  trailingSlash: SlashPolicy = "ignore",
+): CapturedSetup {
   const setup = integration.hooks["astro:config:setup"];
   assert.ok(setup);
-  const captured: CapturedVite[] = [];
+  const captured: CapturedSetup[] = [];
   void setup({
     command,
-    updateConfig: (config: { vite?: CapturedVite }) => {
-      captured.push(config.vite ?? {});
+    config: { trailingSlash },
+    updateConfig: (config: CapturedSetup) => {
+      captured.push(config);
       return config;
     },
   } as never);
   assert.equal(captured.length, 1);
   return captured[0] ?? {};
+}
+
+function runSetup(integration: AstroIntegration, command: Command): CapturedVite {
+  return runConfig(integration, command).vite ?? {};
 }
 
 // The package root, from `dist-test/tests/*.test.js`.
@@ -66,6 +82,25 @@ describe("santiSite integration", () => {
     assert.deepEqual(runSetup(integration, "dev").server, { proxy: { "/api/feedback": "http://127.0.0.1:8787" } });
     assert.equal(runSetup(integration, "dev").plugins, undefined);
     assert.equal(runSetup(integration, "build").server, undefined);
+  });
+
+  it("allows feedback routes without a trailing slash only when serving a mock or proxy in dev", () => {
+    const projectSlug = "between-contractions";
+    for (const observatory of [
+      { localMock: true, projectSlug },
+      { apiOrigin: "http://127.0.0.1:8787", projectSlug },
+    ]) {
+      const integration = santiSite({ observatory });
+      assert.equal(runConfig(integration, "dev", "always").trailingSlash, "ignore");
+      for (const command of ["build", "preview", "sync"] as const) {
+        assert.equal(runConfig(integration, command, "always").trailingSlash, undefined);
+      }
+      for (const policy of ["ignore", "never"] as const) {
+        assert.equal(runConfig(integration, "dev", policy).trailingSlash, undefined);
+      }
+    }
+    assert.equal(runConfig(santiSite(), "dev", "always").trailingSlash, undefined);
+    assert.equal(runConfig(santiSite({ observatory: { projectSlug } }), "dev", "always").trailingSlash, undefined);
   });
 
   it("rejects invalid Observatory slugs at configuration time", () => {

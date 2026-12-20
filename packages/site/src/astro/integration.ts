@@ -42,12 +42,15 @@ export function santiSite(options: SantiSiteIntegrationOptions = {}): AstroInteg
 
   return {
     hooks: {
-      "astro:config:setup": ({ command, updateConfig }) => {
+      "astro:config:setup": ({ command, config, updateConfig }) => {
         const isDev = command === "dev";
         const plugins = isDev && mockPlugin ? [mockPlugin] : [];
         const proxyTarget = isDev && !mockPlugin ? observatory?.apiOrigin : undefined;
 
+        // Astro checks slashes before Vite can serve feedback routes.
+        const relaxTrailingSlash = (plugins.length > 0 || proxyTarget) && config.trailingSlash === "always";
         updateConfig({
+          ...(relaxTrailingSlash ? { trailingSlash: "ignore" as const } : {}),
           vite: {
             ...(enablePhoneChunking
               ? {

@@ -42,7 +42,12 @@ export const sitePackages: readonly SitePackageSummary[] = [
   {
     description:
       "Typed Observatory feedback client for public ideas, moderated submissions, and votes, with an offline Vite dev mock of the API.",
-    exports: ["createObservatoryFeedbackClient", "ObservatoryFeedbackError", "createLocalFeedbackVitePlugin"],
+    exports: [
+      "createObservatoryFeedbackClient",
+      "createBrowserVoterToken",
+      "ObservatoryFeedbackError",
+      "createLocalFeedbackVitePlugin",
+    ],
     name: "@santi020k/site/feedback",
     replaces: "Hand-rolled fetch wrappers and per-site local-feedback.mjs dev servers across product websites",
     runtime: "Browser and Vite dev",

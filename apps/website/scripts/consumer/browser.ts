@@ -1,4 +1,8 @@
-import { createObservatoryFeedbackClient } from "@santi020k/site/feedback";
+import { createBrowserVoterToken, createObservatoryFeedbackClient } from "@santi020k/site/feedback";
 
-const client = createObservatoryFeedbackClient({ apiBaseUrl: window.location.origin, projectSlug: "site" });
+const client = createObservatoryFeedbackClient({
+  apiBaseUrl: window.location.origin,
+  projectSlug: "site",
+  voterToken: createBrowserVoterToken("site.feedback.voter"),
+});
 void client.getProjectConfig();

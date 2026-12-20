@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { after, before, describe, it, mock } from "node:test";
 import {
+  createBrowserVoterToken,
   createLocalFeedbackVitePlugin,
   createObservatoryFeedbackClient,
   ObservatoryFeedbackError,
@@ -72,7 +73,80 @@ async function rejectsWithCode(
   assert.fail(`expected rejection with ${code}`);
 }
 
+describe("createBrowserVoterToken", () => {
+  it("uses the product storage key lazily and replaces invalid headers", () => {
+    const values = new Map([
+      ["existing", VOTER],
+      ["broken", "a long invalid\nheader"],
+    ]);
+    let reads = 0;
+    const storage = () => ({
+      getItem(key: string) {
+        reads += 1;
+        return values.get(key) ?? null;
+      },
+      setItem(key: string, value: string) {
+        values.set(key, value);
+      },
+    });
+    const getToken = createBrowserVoterToken("existing", storage);
+    assert.equal(reads, 0);
+    assert.equal(getToken(), VOTER);
+    for (const key of ["new", "broken"]) {
+      const token = createBrowserVoterToken(key, storage)();
+      assert.match(token, /^[a-f0-9-]{36}$/u);
+      assert.equal(values.get(key), token);
+      assert.equal(createBrowserVoterToken(key, storage)(), token);
+    }
+    assert.throws(() => createBrowserVoterToken(" "), TypeError);
+  });
+
+  it("keeps a single anonymous vote identity if storage access or writes fail", async () => {
+    const blocked = (): never => {
+      throw new Error("Storage unavailable");
+    };
+    await Promise.all(
+      [blocked, () => ({ getItem: () => null, setItem: blocked })].map(async (storage) => {
+        const { fetcher, requests } = recordingFetcher(({ method }) =>
+          Response.json({ data: method === "GET" ? { items: [] } : { hasVoted: true, voteCount: 1 } }),
+        );
+        const voterToken = createBrowserVoterToken("example.voter", storage);
+        const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "example", voterToken });
+        await Promise.all([client.listPublicIdeas(), client.toggleVote("one")]);
+        assert.equal(requests[0]?.headers.get("X-Feedback-Voter"), voterToken());
+        assert.equal(requests[1]?.headers.get("X-Feedback-Voter"), voterToken());
+        assert.notEqual(createBrowserVoterToken("example.voter", storage)(), voterToken());
+      }),
+    );
+  });
+});
+
 describe("createObservatoryFeedbackClient", () => {
+  it("rejects another project or malformed Turnstile settings", async () => {
+    const validProject = { slug: "example", turnstileEnabled: true, turnstileSiteKey: "test-key" };
+    const valid = recordingFetcher(() => Response.json({ data: { project: validProject } }));
+    const configured = createObservatoryFeedbackClient({
+      apiBaseUrl: "",
+      fetcher: valid.fetcher,
+      projectSlug: "example",
+    });
+    assert.equal((await configured.getProjectConfig()).turnstileSiteKey, "test-key");
+    const invalid = [
+      { slug: "another", turnstileEnabled: false },
+      { slug: "example", turnstileEnabled: "false" },
+      { slug: "example", turnstileEnabled: true, turnstileSiteKey: null },
+      { slug: "example", turnstileEnabled: true, turnstileSiteKey: "  " },
+      { slug: "example", turnstileEnabled: false, turnstileSiteKey: 42 },
+    ];
+    await Promise.all(
+      invalid.map((project) => {
+        const { fetcher } = recordingFetcher(() => Response.json({ data: { project } }));
+        const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "example" });
+        return rejectsWithCode(client.getProjectConfig(), "INVALID_RESPONSE", 200);
+      }),
+    );
+  });
+
   it("talks to the real Observatory project routes and unwraps the data envelope", async () => {
     const { fetcher, requests } = recordingFetcher((request) => {
       if (request.url.endsWith("/vote")) return Response.json({ data: { hasVoted: true, voteCount: 8 } });

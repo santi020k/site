@@ -12,21 +12,18 @@ npm install @santi020k/site
 ## `createObservatoryFeedbackClient(options)`
 
 ```ts
-import { createObservatoryFeedbackClient, ObservatoryFeedbackError } from "@santi020k/site/feedback";
+import {
+  createBrowserVoterToken,
+  createObservatoryFeedbackClient,
+  ObservatoryFeedbackError,
+} from "@santi020k/site/feedback";
 
 const feedback = createObservatoryFeedbackClient({
   // Observatory origin, or "" for same-origin /api/feedback routes (proxied in dev by santiSite()).
   apiBaseUrl: "",
   projectSlug: "coolstead",
   // Stable anonymous id (16-200 chars). Required for votes; lets listPublicIdeas fill `hasVoted`.
-  voterToken: () => {
-    const key = "coolstead.feedback.voter";
-    const existing = localStorage.getItem(key);
-    if (existing) return existing;
-    const token = crypto.randomUUID();
-    localStorage.setItem(key, token);
-    return token;
-  },
+  voterToken: createBrowserVoterToken("coolstead.feedback.voter"),
   // Default 10000. 0 disables the timeout.
   timeoutMs: 10_000,
 });
@@ -49,6 +46,12 @@ try {
   }
 }
 ```
+
+Create one voter provider per board and keep your existing storage key so returning visitors keep their votes.
+It opens storage on the first read or vote. If storage is blocked, that instance reuses an in-memory UUID.
+Configuration and submission requests omit the voter header. For server rendering, use a separate provider per
+visitor or leave it out. The client rejects a mismatched project slug or invalid Turnstile settings with
+`INVALID_RESPONSE` so the form can stay disabled until setup succeeds.
 
 - `listPublicIdeas({ sort?: "top" | "new", status?, signal? })` returns approved public ideas as
   `PublicFeedbackItem` (`id`, `title`, `description`, `status`, `voteCount`, `hasVoted`, `locale`, `createdAt`,
