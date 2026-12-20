@@ -30,7 +30,9 @@ test("renders home page metadata, OG image, and install tabs", async ({ page }) 
   const tablist = page.getByRole("tablist", { name: "Install site packages" });
   const build = tablist.getByRole("tab", { name: "1. Build" });
   const install = tablist.getByRole("tab", { name: "2. Install" });
-  await expect(page.getByText("pnpm -C ../site run pack:local", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local", { exact: false }),
+  ).toBeVisible();
   await build.focus();
   await page.keyboard.press("ArrowRight");
   await expect(install).toBeFocused();

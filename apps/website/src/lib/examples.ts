@@ -6,8 +6,7 @@ import { packageVersion } from "./packages";
 export const installItems = [
   {
     code: `git clone https://github.com/santi020k/site.git ../site
-pnpm -C ../site install --frozen-lockfile
-pnpm -C ../site run pack:local`,
+(cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local)`,
     label: "1. Build",
     language: "shell",
     value: "build",
