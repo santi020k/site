@@ -1,5 +1,6 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { isInside, resolveExistingFile, resolveHeadersFile, resolveRoot } from "./files.js";
 import { parseHeadersFile } from "./headers.js";
 
 export interface BuiltSiteAuditOptions {
@@ -60,16 +61,6 @@ const ASSET_LINK_TYPES = [
   "preload",
   "stylesheet",
 ];
-
-async function fileExists(target: string): Promise<boolean> {
-  const details = await stat(target).catch(() => null);
-  return Boolean(details?.isFile());
-}
-
-function isInside(root: string, target: string): boolean {
-  const relative = path.relative(root, target);
-  return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
-}
 
 /** Candidate HTML files for a route, covering Astro's `directory` (default) and `file` build formats. */
 function routeToHtmlPaths(distDir: string, route: string): string[] {
@@ -354,11 +345,8 @@ async function resolveReference(
           path.join(distDir, relative, "index.html"),
           path.join(distDir, `${relative}.html`),
         ];
-  for (const candidate of candidates) {
-    if (isInside(distDir, candidate) && (await fileExists(candidate))) {
-      return { file: candidate, fragment, status: "found" };
-    }
-  }
+  const file = await resolveExistingFile(distDir, candidates);
+  if (file) return { file, fragment, status: "found" };
   return { pathname: url.pathname, status: "missing" };
 }
 
@@ -440,15 +428,16 @@ function sitemapLocations(xml: string): string[] {
 }
 
 /** Reads `sitemap-index.xml` and the sitemaps it lists from `distDir`, and returns the page URLs they contain. */
-async function readSitemapPaths(distDir: string, siteUrl: URL): Promise<Set<string>> {
-  const index = await readFile(path.join(distDir, "sitemap-index.xml"), "utf8");
+async function readSitemapPaths(distDir: string, siteUrl: URL, indexPath: string): Promise<Set<string>> {
+  const index = await readFile(indexPath, "utf8");
   const paths = new Set<string>();
   const sitemaps = await Promise.all(
     sitemapLocations(index).map(async (location) => {
       const url = absoluteHttpUrl(location);
       if (!url || url.origin !== siteUrl.origin || !url.pathname.startsWith(siteUrl.pathname)) return "";
-      const file = path.join(distDir, safeDecode(url.pathname.slice(siteUrl.pathname.length)) ?? "");
-      return isInside(distDir, file) && (await fileExists(file)) ? readFile(file, "utf8") : "";
+      const relative = safeDecode(url.pathname.slice(siteUrl.pathname.length));
+      const file = relative && (await resolveExistingFile(distDir, [path.join(distDir, relative)]));
+      return file ? readFile(file, "utf8") : "";
     }),
   );
   for (const location of sitemaps.flatMap((xml) => sitemapLocations(xml))) {
@@ -464,27 +453,29 @@ async function readSitemapPaths(distDir: string, siteUrl: URL): Promise<Set<stri
  */
 export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<BuiltSiteAuditResult> {
   const findings: AuditFinding[] = [];
-  const distDir = path.resolve(options.distDir);
+  const distDir = await resolveRoot(options.distDir);
+  const sitemap = await resolveExistingFile(distDir, ["sitemap-index.xml"]);
   // A trailing slash keeps any base path (e.g. `/docs/`) when resolving routes against siteUrl.
   const siteUrl = new URL(options.siteUrl.endsWith("/") ? options.siteUrl : `${options.siteUrl}/`);
   const pageOptions = { requireAppleTouchIcon: options.requireAppleTouchIcon !== false, siteUrl };
   const pages = new Map<string, { audited: AuditedPage; file: string }>();
 
-  if (options.requireRobotsTxt !== false && !(await fileExists(path.join(distDir, "robots.txt")))) {
+  if (options.requireRobotsTxt !== false && !(await resolveExistingFile(distDir, ["robots.txt"]))) {
     findings.push({ code: "missing-robots-txt", message: "Missing robots.txt in dist output", route: "/robots.txt" });
   }
-  if (options.requireSitemap !== false && !(await fileExists(path.join(distDir, "sitemap-index.xml")))) {
+  if (options.requireSitemap !== false && !sitemap) {
     findings.push({
       code: "missing-sitemap",
       message: "Missing sitemap-index.xml in dist output",
       route: "/sitemap-index.xml",
     });
   }
-  if (options.requireLlmsTxt && !(await fileExists(path.join(distDir, "llms.txt")))) {
+  if (options.requireLlmsTxt && !(await resolveExistingFile(distDir, ["llms.txt"]))) {
     findings.push({ code: "missing-llms-txt", message: "Missing llms.txt in dist output", route: "/llms.txt" });
   }
   // Cloudflare skips invalid _headers lines without failing the deploy, so a typo silently drops a security header.
-  const headersSource = await readFile(path.join(distDir, "_headers"), "utf8").catch(() => undefined);
+  const headersPath = await resolveHeadersFile(distDir);
+  const headersSource = headersPath ? await readFile(headersPath, "utf8").catch(() => undefined) : undefined;
   for (const { line, message } of headersSource === undefined ? [] : parseHeadersFile(headersSource).problems) {
     findings.push({ code: "invalid-headers-file", message: `Line ${line}: ${message}`, route: "/_headers" });
   }
@@ -496,13 +487,7 @@ export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<Bu
       continue;
     }
 
-    let filePath: string | undefined;
-    for (const candidate of candidates) {
-      if (await fileExists(candidate)) {
-        filePath = candidate;
-        break;
-      }
-    }
+    const filePath = await resolveExistingFile(distDir, candidates);
     if (!filePath) {
       findings.push({
         code: "missing-route-html",
@@ -522,8 +507,8 @@ export async function auditBuiltSite(options: BuiltSiteAuditOptions): Promise<Bu
     await auditReferences(pages, distDir, siteUrl, findings);
   }
 
-  if (options.checkSitemapCoverage !== false && (await fileExists(path.join(distDir, "sitemap-index.xml")))) {
-    const listed = await readSitemapPaths(distDir, siteUrl);
+  if (options.checkSitemapCoverage !== false && sitemap) {
+    const listed = await readSitemapPaths(distDir, siteUrl, sitemap);
     for (const [route, { audited }] of pages) {
       const expected = comparablePath(new URL(route.replace(/^\/+/u, ""), siteUrl).pathname);
       if (audited.indexable && !listed.has(expected)) {

@@ -319,6 +319,63 @@ describe("createObservatoryFeedbackClient", () => {
     await rejectsWithCode(client.listPublicIdeas(), "INVALID_RESPONSE", 200);
   });
 
+  it("omits unsafe voter headers from reads and rejects votes before dispatch", async () => {
+    const { fetcher, requests } = recordingFetcher(() => Response.json({ data: { items: [] } }));
+    for (const voterToken of [
+      `${VOTER}\nextra`,
+      `${VOTER}🔑`,
+      () => {
+        throw new Error("storage blocked");
+      },
+    ]) {
+      const client = createObservatoryFeedbackClient({ apiBaseUrl: "", fetcher, projectSlug: "example", voterToken });
+      assert.deepEqual(await client.listPublicIdeas(), []);
+      await rejectsWithCode(client.toggleVote("idea"), "INVALID_VOTER", 0);
+    }
+    assert.equal(requests.length, 3);
+    for (const request of requests) assert.equal(request.headers.has("x-feedback-voter"), false);
+  });
+
+  it("keeps echoed tokens out of API errors while preserving safe codes and statuses", async () => {
+    const { fetcher, requests } = recordingFetcher(({ headers }) => {
+      const error = headers.has("x-feedback-voter")
+        ? { code: VOTER, message: `Invalid voter ${VOTER}` }
+        : { code: "CAPTCHA_FAILED", message: `Rejected ${TURNSTILE}` };
+      return Response.json({ error }, { status: 403 });
+    });
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "",
+      fetcher,
+      projectSlug: "example",
+      voterToken: VOTER,
+    });
+    const vote = await rejectsWithCode(client.toggleVote("idea"), "HTTP_ERROR", 403);
+    const receipt = await rejectsWithCode(
+      client.submitFeedback({ ...IDEA, turnstileToken: TURNSTILE, type: "idea" }),
+      "CAPTCHA_FAILED",
+      403,
+    );
+    assert.ok(!vote.message.includes(VOTER));
+    assert.ok(!receipt.message.includes(TURNSTILE));
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1]?.headers.has("x-feedback-voter"), false);
+  });
+
+  it("keeps non-JSON response text out of error causes", async () => {
+    const client = createObservatoryFeedbackClient({
+      apiBaseUrl: "",
+      fetcher: () => Promise.resolve(new Response(TURNSTILE, { status: 502 })),
+      projectSlug: "example",
+    });
+    const error = await rejectsWithCode(
+      client.submitFeedback({ ...IDEA, turnstileToken: TURNSTILE, type: "idea" }),
+      "HTTP_ERROR",
+      502,
+    );
+    assert.equal(error.cause, undefined);
+    assert.ok(!error.message.includes(TURNSTILE));
+  });
+
   it("wraps network failures and never logs or leaks tokens", async () => {
     const spies = (["debug", "error", "info", "log", "warn"] as const).map((method) =>
       mock.method(globalThis.console, method, () => undefined),

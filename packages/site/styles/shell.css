@@ -7,6 +7,12 @@ html {
   scroll-padding-top: 6rem;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   min-width: 20rem;

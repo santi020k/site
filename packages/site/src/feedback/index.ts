@@ -74,7 +74,7 @@ export interface FeedbackClientOptions {
   /** Abort requests that take longer than this many milliseconds. Defaults to 10000; `0` disables the timeout. */
   timeoutMs?: number;
   /**
-   * Stable anonymous voter identifier (16-200 characters) sent as `X-Feedback-Voter`.
+   * Stable anonymous voter identifier (16-200 visible ASCII characters) sent as `X-Feedback-Voter`.
    * Required by `toggleVote`; optional for `listPublicIdeas`, where it fills `hasVoted`.
    */
   voterToken?: string | (() => string | null | undefined);
@@ -134,7 +134,12 @@ function isFeedbackStatus(value: unknown): value is FeedbackStatus {
 }
 
 function isValidVoterToken(token: string | undefined): token is string {
-  return token !== undefined && token.length >= MIN_VOTER_TOKEN_LENGTH && token.length <= MAX_VOTER_TOKEN_LENGTH;
+  return (
+    token !== undefined &&
+    token.length >= MIN_VOTER_TOKEN_LENGTH &&
+    token.length <= MAX_VOTER_TOKEN_LENGTH &&
+    /^[!-~]+$/u.test(token)
+  );
 }
 
 /**
@@ -154,7 +159,7 @@ export function createBrowserVoterToken(
     try {
       const storage = getStorage();
       const stored = storage.getItem(storageKey)?.trim();
-      if (isValidVoterToken(stored) && /^[!-~]+$/u.test(stored)) return stored;
+      if (isValidVoterToken(stored)) return stored;
       created = globalThis.crypto.randomUUID();
       storage.setItem(storageKey, created);
       return created;
@@ -290,15 +295,19 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
   const defaultLimit = validateByteLimit(options.maxResponseBytes);
 
   const readVoterToken = (): string | undefined => {
-    const raw = typeof options.voterToken === "function" ? options.voterToken() : options.voterToken;
-    const token = raw?.trim();
-    return token ? token : undefined;
+    try {
+      const raw = typeof options.voterToken === "function" ? options.voterToken() : options.voterToken;
+      return raw?.trim();
+    } catch {
+      // A custom provider can throw when browser storage is unavailable.
+      return undefined;
+    }
   };
 
   const request = async (
     path: string,
     init: {
-      body?: unknown;
+      body?: { turnstileToken?: string } & Record<string, unknown>;
       headers?: Record<string, string>;
       method: "GET" | "POST";
     },
@@ -385,23 +394,21 @@ export function createObservatoryFeedbackClient(options: FeedbackClientOptions):
     if (text.trim() !== "") {
       try {
         body = JSON.parse(text);
-      } catch (error) {
-        if (ok) throw invalidResponse("non-JSON", status);
-        throw new ObservatoryFeedbackError(`Observatory feedback request failed with status ${status}`, {
-          cause: error,
-          code: "HTTP_ERROR",
-          status,
-        });
+      } catch {
+        // JSON parsers can include part of the received body in the SyntaxError.
+        body = undefined;
       }
     }
-
+    if (ok && body === undefined) throw invalidResponse("non-JSON", status);
     if (!ok) {
       const apiError = isRecord(body) && isRecord(body.error) ? body.error : undefined;
-      const code = typeof apiError?.code === "string" ? apiError.code : "HTTP_ERROR";
-      const message =
-        typeof apiError?.message === "string"
-          ? apiError.message
-          : `Observatory feedback request failed with status ${status}`;
+      const token = init.headers?.["X-Feedback-Voter"] ?? init.body?.turnstileToken;
+      const safeText = (value: unknown): value is string =>
+        typeof value === "string" && !(token && value.includes(token));
+      const code = safeText(apiError?.code) ? apiError.code : "HTTP_ERROR";
+      const message = safeText(apiError?.message)
+        ? apiError.message
+        : `Observatory feedback request failed with status ${status}`;
       throw new ObservatoryFeedbackError(message, { code, status });
     }
 

@@ -183,6 +183,38 @@ describe("auditBuiltSite", () => {
     }
   });
 
+  it("uses the same file boundaries in audits and previews", async () => {
+    await withDist({ "index.html": page({}) }, async (dir) => {
+      const root = path.join(dir, "build");
+      await mkdir(root);
+      await writeFile(path.join(dir, "rules"), "/*\n  X-Outside: ignored\n");
+      await writeFile(path.join(root, "_redirects"), "/ /destination 301");
+      await symlink("../rules", path.join(root, "_headers"));
+      await symlink("../index.html", path.join(root, "outside.html"));
+      await symlink("_redirects", path.join(root, "alias.txt"));
+      await writeFile(path.join(root, "index.html"), page({ body: '<h1>Home</h1><a href="/alias.txt">Alias</a>' }));
+      const audit = await auditBuiltSite({
+        distDir: root,
+        requiredRoutes: ["/", "/outside"],
+        siteUrl: SITE,
+        requireRobotsTxt: false,
+        requireSitemap: false,
+      });
+      assert.ok(audit.findings.some(({ code, route }) => code === "missing-route-html" && route === "/outside"));
+      assert.ok(audit.findings.some(({ message }) => message.includes("alias.txt")));
+      const preview = createStaticPreviewServer(root);
+      try {
+        await new Promise<void>((resolve) => preview.listen(0, "127.0.0.1", resolve));
+        const address = preview.address();
+        assert.ok(address && typeof address === "object");
+        assert.equal((await rawGet(address.port, "/alias.txt")).status, 404);
+        assert.equal((await rawGet(address.port, "/")).headers["x-outside"], undefined);
+      } finally {
+        preview.close();
+      }
+    });
+  });
+
   it("reports _headers lines Cloudflare would skip", async () => {
     await withDist(
       {

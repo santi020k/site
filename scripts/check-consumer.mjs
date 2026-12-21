@@ -41,8 +41,17 @@ try {
   writeFileSync(join(cwd, "packages.json"), JSON.stringify({ packageVersion, sitePackages }));
 
   const options = { cwd, stdio: "inherit", env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" } };
-  const flags = ["--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"];
-  execFileSync("npm", ["install", ...flags, registry ? `@santi020k/site@${packageVersion}` : `./${tarball}`], options);
+  const flags = ["--ignore-scripts", "--no-audit", "--no-fund"];
+  execFileSync(
+    "npm",
+    [
+      "install",
+      ...flags,
+      registry ? "--prefer-online" : "--prefer-offline",
+      registry ? `@santi020k/site@${packageVersion}` : `./${tarball}`,
+    ],
+    options,
+  );
   execFileSync(process.execPath, ["standalone.mjs"], options);
   // Compile a browser-only client before Astro or any Node declarations are installed.
   const tsc = join(process.cwd(), "node_modules/typescript/bin/tsc");
@@ -51,17 +60,19 @@ try {
     [tsc, "--strict", "--noEmit", "--target", "ES2023", "--module", "NodeNext", "browser.ts"],
     options,
   );
-  execFileSync("npm", ["install", ...flags, ...external], options);
-  execFileSync("npm", ["ci", ...flags], options);
+  execFileSync("npm", ["install", ...flags, "--prefer-offline", ...external], options);
+  execFileSync("npm", ["ci", ...flags, "--prefer-offline"], options);
   execFileSync(process.execPath, ["scripts/generate-icons.mjs"], options);
   execFileSync(join(cwd, "node_modules/.bin/astro"), ["build"], options);
   execFileSync(process.execPath, ["verify.mjs"], options);
 
   // Compare every published module with the packed build. Copy declarations out of
   // node_modules so TypeScript cannot deduplicate two packages with the same version.
-  execFileSync("npm", ["install", ...flags, "previous-site@npm:@santi020k/site@0.7.0"], options);
+  execFileSync("npm", ["install", ...flags, "--prefer-online", "previous-site@npm:@santi020k/site@0.8.0"], options);
   cpSync(join(cwd, "node_modules/previous-site/dist"), join(cwd, "previous"), { recursive: true });
-  checkContract(cwd, "@santi020k/site", "previous-site", "previous");
+  await checkContract(cwd, "@santi020k/site", "previous-site", "previous");
+  cpSync("scripts/upgrade.mjs", join(cwd, "upgrade.mjs"));
+  execFileSync(process.execPath, ["upgrade.mjs"], options);
   const checks = ["astro", "feedback", "brand", "verify"].map(
     (name) =>
       `type ${name} = Compatible<typeof import("./previous/${name}/index.js"), typeof import("@santi020k/site/${name}")>;`,
@@ -89,7 +100,7 @@ try {
     ],
     options,
   );
-  console.log("Checked packed Site exports against 0.7.0.");
+  console.log("Checked packed Site exports against 0.8.0.");
 } finally {
   rmSync(cwd, { force: true, recursive: true });
 }

@@ -14,6 +14,9 @@ const page = site.page({
 ---
 
 <SiteDocument page={page} site={site.options} siteName={siteName} themeStorageKey="site-theme">
+  <meta slot="head" name="fixture" content="head" />
+  <header slot="header">Fixture navigation</header>
+  <footer slot="footer">Fixture credits</footer>
   <LegalShell effectiveDate="2026-12-18" summary="This page collects no personal data." title="Privacy">
     <p>Feedback stays on this device.</p>
   </LegalShell>

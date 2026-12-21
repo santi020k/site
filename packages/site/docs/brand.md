@@ -18,7 +18,7 @@ without it.
 The source `favicon.svg` needs a numeric `viewBox` and a full-size background tile with `id="tile"` as its first
 attribute and a six-digit hex fill:
 
-```svg
+```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
   <rect id="tile" width="56" height="56" rx="14" fill="#1b1a4b"/>
   <path fill="#f5f5fa" d="M10 14H46V19H10Z"/>

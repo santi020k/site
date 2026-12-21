@@ -96,6 +96,10 @@ Slots: `head`, `header`, default (inside `<main>`), `footer`.
 `LegalShell.astro` props: `title`, `summary`, `effectiveDate` (required), plus `eyebrow` (`"Legal"`), `contactEmail`,
 `contactHref`, and `contactLabel` (`"Contact support"`). External contact links open with `rel="noopener noreferrer"`.
 
+The document accepts `head`, `header`, default content and `footer` slots. The skip link moves
+keyboard focus to `#main-content`. The shell respects the reduced motion preference when scrolling.
+Use `--site-width` and `--site-gutter` on your site to adjust the main column.
+
 `SiteDocument.astro` imports `@santi020k/site/astro/styles/shell.css`, which also styles `LegalShell`. Import that
 stylesheet yourself when using `LegalShell` inside a different layout.
 

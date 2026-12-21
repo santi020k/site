@@ -133,6 +133,16 @@ test("serves the production security headers from public/_headers", async ({ req
   expect(hidden.status()).toBe(404);
 });
 
+test("respects reduced motion and provides a keyboard shortcut to the main content", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/quickstart/");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
 test("keeps long exports and guide navigation inside a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const route of ["/quickstart/", "/packages/", "/packages/site-feedback/"]) {

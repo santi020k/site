@@ -29,6 +29,12 @@ export default defineConfig({ integrations: [santiSite()] });
 Import the document layout from `@santi020k/site/astro/components/SiteDocument.astro` and the legal layout from
 `@santi020k/site/astro/components/LegalShell.astro`. The document includes the shell stylesheet.
 
+## Upgrading from 0.8
+
+Keep the same four imports, layout paths and theme and voter storage keys. Use visible ASCII
+voter IDs. Read the board after an uncertain vote before toggling again. The verification tools
+expect public assets and host configuration files to resolve inside the built site.
+
 ## Moving from standalone packages
 
 Replace `@santi020k/site-feedback`, `@santi020k/site-brand` and `@santi020k/site-verify` with the matching

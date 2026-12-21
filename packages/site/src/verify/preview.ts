@@ -1,7 +1,8 @@
 import { createReadStream } from "node:fs";
-import { readFile, realpath, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import path from "node:path";
+import { resolveExistingFile, resolveHeadersFile, resolveRoot } from "./files.js";
 import { type ParsedHeadersFile, parseHeadersFile, resolveHeaders } from "./headers.js";
 
 export interface StaticPreviewServerOptions {
@@ -11,9 +12,6 @@ export interface StaticPreviewServerOptions {
    */
   headersFile?: boolean;
 }
-
-/** Host configuration files Cloudflare reads but never serves. */
-const HIDDEN_FILES = new Set(["_headers", "_redirects", "_routes.json"]);
 
 const CONTENT_TYPES = new Map<string, string>([
   [".avif", "image/avif"],
@@ -45,28 +43,6 @@ const CONTENT_TYPES = new Map<string, string>([
   [".xml", "application/xml; charset=utf-8"],
 ]);
 
-function isInside(root: string, target: string): boolean {
-  const relative = path.relative(root, target);
-  return relative === "" || (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
-}
-
-/** Resolves the first candidate that is a regular file inside `root`, following symlinks only within `root`. */
-async function resolveExistingFile(root: string, candidates: readonly string[]): Promise<string | null> {
-  const realRoot = await realpath(root).catch(() => null);
-  if (!realRoot) return null;
-  for (const candidate of candidates) {
-    const target = path.resolve(root, candidate);
-    if (!isInside(root, target)) continue;
-    const realTarget = await realpath(target).catch(() => null);
-    if (!realTarget || !isInside(realRoot, realTarget)) continue;
-    const info = await stat(realTarget).catch(() => null);
-    if (info?.isFile()) {
-      return realTarget;
-    }
-  }
-  return null;
-}
-
 function sendText(response: ServerResponse, status: number, body: string, headers: Record<string, string> = {}): void {
   response.writeHead(status, {
     "Cache-Control": "no-store",
@@ -91,16 +67,21 @@ function requestUrl(rawUrl: string): URL {
  * sibling prefixes such as `/dist-evil`, and symlinks pointing outside the root are all rejected.
  */
 export function createStaticPreviewServer(rootDir: string, options: StaticPreviewServerOptions = {}): Server {
-  const resolvedRoot = path.resolve(rootDir);
-  const headersPath = path.join(resolvedRoot, "_headers");
+  const root = path.resolve(rootDir);
   // Parsed again only when the file changes, so a rebuild under a running preview takes effect.
-  let headersCache: { file: ParsedHeadersFile; mtimeMs: number } | undefined;
-  const loadHeadersFile = async (): Promise<ParsedHeadersFile | undefined> => {
+  let headersCache: { file: ParsedHeadersFile; mtimeMs: number; path: string } | undefined;
+  const loadHeadersFile = async (resolvedRoot: string): Promise<ParsedHeadersFile | undefined> => {
     if (options.headersFile === false) return undefined;
+    const headersPath = await resolveHeadersFile(resolvedRoot);
+    if (!headersPath) return undefined;
     const details = await stat(headersPath).catch(() => undefined);
     if (!details?.isFile()) return undefined;
-    if (headersCache?.mtimeMs !== details.mtimeMs) {
-      headersCache = { file: parseHeadersFile(await readFile(headersPath, "utf8")), mtimeMs: details.mtimeMs };
+    if (headersCache?.path !== headersPath || headersCache.mtimeMs !== details.mtimeMs) {
+      headersCache = {
+        path: headersPath,
+        file: parseHeadersFile(await readFile(headersPath, "utf8")),
+        mtimeMs: details.mtimeMs,
+      };
     }
     return headersCache.file;
   };
@@ -127,8 +108,7 @@ export function createStaticPreviewServer(rootDir: string, options: StaticPrevie
       }
 
       const relative = pathname.replace(/^[/\\]+/u, "");
-      // Case-insensitive, because macOS and Windows file systems would otherwise serve `/_HEADERS`.
-      const hidden = HIDDEN_FILES.has(relative.replace(/[/\\]+$/u, "").toLowerCase());
+      const resolvedRoot = await resolveRoot(root);
       let candidates: string[];
       let directoryIndex: string | undefined;
       if (relative === "") {
@@ -140,7 +120,7 @@ export function createStaticPreviewServer(rootDir: string, options: StaticPrevie
         directoryIndex = path.join(relative, "index.html");
       }
 
-      const matchedFile = hidden ? null : await resolveExistingFile(resolvedRoot, candidates);
+      const matchedFile = await resolveExistingFile(resolvedRoot, candidates);
       if (!matchedFile && directoryIndex && (await resolveExistingFile(resolvedRoot, [directoryIndex]))) {
         // Collapse leading slashes so `//host/dir` can never become a protocol-relative (open) redirect.
         const location = `/${url.pathname.replace(/^[/\\]+/u, "")}/${url.search}`;
@@ -160,7 +140,7 @@ export function createStaticPreviewServer(rootDir: string, options: StaticPrevie
         "Content-Type": CONTENT_TYPES.get(path.extname(targetFile).toLowerCase()) ?? "application/octet-stream",
         "X-Content-Type-Options": "nosniff",
       };
-      const rules = await loadHeadersFile();
+      const rules = await loadHeadersFile(resolvedRoot);
       response.writeHead(
         matchedFile ? 200 : 404,
         rules ? Object.fromEntries(resolveHeaders(rules, url.pathname, defaults)) : defaults,
@@ -170,7 +150,9 @@ export function createStaticPreviewServer(rootDir: string, options: StaticPrevie
         return;
       }
 
-      createReadStream(targetFile)
+      const stream = createReadStream(targetFile);
+      response.once("close", () => stream.destroy());
+      stream
         .on("error", (error) => {
           // The file can disappear between stat and streaming; end only this response.
           response.destroy(error);
