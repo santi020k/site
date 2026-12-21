@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { packageVersion, sitePackages } from "../apps/website/src/lib/packages.ts";
@@ -37,7 +38,10 @@ try {
   ]) {
     cpSync(join(website, file), join(cwd, file));
   }
-  writeFileSync(join(cwd, "package.json"), JSON.stringify({ private: true, type: "module" }));
+  // Use Astro's locked highlighter so a partially published Shiki release cannot break the fixture.
+  const fromAstro = createRequire(realpathSync(join(website, "node_modules/astro/package.json")));
+  const overrides = { shiki: fromAstro("shiki/package.json").version };
+  writeFileSync(join(cwd, "package.json"), JSON.stringify({ private: true, type: "module", overrides }));
   writeFileSync(join(cwd, "packages.json"), JSON.stringify({ packageVersion, sitePackages }));
 
   const options = { cwd, stdio: "inherit", env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" } };
