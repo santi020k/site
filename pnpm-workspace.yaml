@@ -16,7 +16,7 @@ catalog:
   # Pawl 1.0.0 requires exactly this Biome version.
   "@biomejs/biome": 2.6.10
   "@commitlint/config-conventional": 21.3.0
-  "@playwright/test": 1.66.0
+  "@playwright/test": 1.66.1
   "@santi020k/astro-doctor": 2.0.0
   "@santi020k/commitprompt": 2.1.0
   "@santi020k/lumen-astro": 6.1.0
@@ -32,7 +32,7 @@ catalog:
   satteri: 0.11.7
   sharp: 0.35.6
   typescript: 6.0.3
-  wrangler: 4.175.0
+  wrangler: 4.176.0
 
 minimumReleaseAgeExclude:
   - "@santi020k/*"
