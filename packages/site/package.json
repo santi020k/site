@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/site",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "Astro layouts and integration, Observatory feedback, brand assets and static site verification. Import each module independently.",
   "homepage": "https://site.santi020k.com",
   "bugs": {
