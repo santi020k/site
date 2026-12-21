@@ -9,7 +9,7 @@ import { homePage, homeStructuredData } from "../lib/seo";
 const usageItems = [
   {
     code: `import sitemap from "@astrojs/sitemap";
-import { santiSite } from "@santi020k/site-astro";
+import { santiSite } from "@santi020k/site/astro";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
@@ -28,8 +28,8 @@ export default defineConfig({
     value: "config",
   },
   {
-    code: `import { writeIconSet } from "@santi020k/site-brand";
-import { auditBuiltSite } from "@santi020k/site-verify";
+    code: `import { writeIconSet } from "@santi020k/site/brand";
+import { auditBuiltSite } from "@santi020k/site/verify";
 
 await writeIconSet({ faviconPath: "public/favicon.svg", outputDir: "public" });
 
@@ -62,12 +62,12 @@ if (!report.ok) {
       </p>
       <div class="hero-actions">
         <ButtonLink href="/quickstart/" variant="primary">Quickstart</ButtonLink>
-        <ButtonLink href="/packages/" variant="outline">View packages</ButtonLink>
+        <ButtonLink href="/packages/" variant="outline">View modules</ButtonLink>
       </div>
       <div class="hero-meta">
         <span>v{packageVersion}</span>
         <span>MIT License</span>
-        <span>4 packages</span>
+        <span>4 modules</span>
       </div>
     </div>
 
@@ -75,8 +75,8 @@ if (!report.ok) {
   </section>
 
   <section class="section" id="packages" aria-labelledby="packages-heading">
-    <p class="eyebrow">Package suite</p>
-    <h2 id="packages-heading" class="section-heading">Four packages for Astro sites</h2>
+    <p class="eyebrow">Modules</p>
+    <h2 id="packages-heading" class="section-heading">One package, four modules</h2>
     <p class="section-intro">
       Start with the Astro shell or use the feedback client, icon generator and site checks independently.
     </p>
@@ -103,15 +103,14 @@ if (!report.ok) {
     <p class="eyebrow">Adoption</p>
     <h2 id="install-heading" class="section-heading">Add Site to an Astro 7 project</h2>
     <p class="section-intro">
-      Site is available from source while the first npm release is pending.
-      Run both steps from your Astro project. The <a href="/quickstart/#install">quickstart</a> covers prerequisites and setup.
+      Install <code>@santi020k/site</code> once. Choose npm or a local build. The <a href="/quickstart/#install">quickstart</a> covers prerequisites and setup.
     </p>
     <div style="display: grid; gap: 1.25rem;" data-lumen-preset="default" data-lumen-scheme="dark">
       <CodeTabs
         ariaLabel="Install site packages"
         codeLabel="Install command"
         items={installItems}
-        storageKey="site-local-install"
+        storageKey="site-install-method"
         theme="lumen"
         wrap
       />

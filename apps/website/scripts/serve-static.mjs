@@ -1,6 +1,6 @@
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { createStaticPreviewServer } from "@santi020k/site-verify";
+import { createStaticPreviewServer } from "@santi020k/site/verify";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const port = Number.parseInt(process.env.PORT ?? "4392", 10);

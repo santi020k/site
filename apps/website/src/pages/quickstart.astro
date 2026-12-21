@@ -15,25 +15,22 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
       Once the layout is in place, you can add icons, build checks and browser tests independently.
     </p>
 
-    <h2 id="install">1. Install from source</h2>
+    <h2 id="install">1. Install Site</h2>
     <p>
-      Until the first npm release, build Site with Node.js {workspace.engines.node.replace(">=", "")} or newer
-      and {workspace.packageManager.replace("@", " ")}.
-      Run both tabs in order from your Astro project using a POSIX shell.
-      If you already have <code>../site</code> checked out, skip the clone.
-      Keep the files in <code>vendor/</code> with your npm lockfile so CI can install them.
+      Run the npm commands in your Astro 7 project with Node.js {workspace.engines.node.replace(">=", "")} or newer.
+      The shell uses Lumen UI 6 and OG 2. Only PNG generation needs <code>sharp</code>.
+      For feedback alone, install <code>@santi020k/site</code> and import <code>@santi020k/site/feedback</code>.
     </p>
     <p>
-      Install <code>site-astro</code> and <code>site-feedback</code> together so npm can resolve the local API.
-      The shell uses Lumen UI 6 and OG 2.
-      The icon generator, verifier and browser tests run during development and CI.
+      To test changes from a checkout at <code>../site</code>, use the local build tab with
+      {" "}{workspace.packageManager.replace("@", " ")} and a POSIX shell. Keep the tarball with your lockfile for CI.
     </p>
     <div data-lumen-preset="default" data-lumen-scheme="dark">
       <CodeTabs
         ariaLabel="Install command"
         codeLabel="Install command"
         items={installItems}
-        storageKey="site-local-install"
+        storageKey="site-install-method"
         theme="lumen"
         wrap
       />
@@ -121,13 +118,13 @@ import { quickstartPage, quickstartStructuredData } from "../lib/seo";
     <h2>Next steps</h2>
     <ul>
       <li>
-        <a href="/packages/site-feedback/">site-feedback</a>: add an Observatory ideas board and feedback form.
+        <a href="/packages/site-feedback/">Feedback</a>: add an Observatory ideas board and feedback form.
       </li>
       <li>
-        <a href="/packages/site-astro/">site-astro</a>: <code>llms.txt</code>, <code>robots.txt</code>, and hreflang
+        <a href="/packages/site-astro/">Astro</a>: <code>llms.txt</code>, <code>robots.txt</code>, and hreflang
         helpers.
       </li>
-      <li><a href="/packages/">Package reference</a>: usage, options, and limits for every package.</li>
+      <li><a href="/packages/">Package reference</a>: usage, options, and limits for each module.</li>
     </ul>
   </article>
 </BaseLayout>

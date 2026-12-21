@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { runRouteContract } from "@santi020k/site-verify";
+import { runRouteContract } from "@santi020k/site/verify";
 import routeManifest from "../public/og/manifest.json" with { type: "json" };
 import { packageVersion, sitePackages } from "../src/lib/packages";
 
@@ -28,39 +28,34 @@ test("renders home page metadata, OG image, and install tabs", async ({ page }) 
   );
 
   const tablist = page.getByRole("tablist", { name: "Install site packages" });
-  const build = tablist.getByRole("tab", { name: "1. Build" });
-  const install = tablist.getByRole("tab", { name: "2. Install" });
-  await expect(
-    page.getByText("cd ../site && pnpm install --frozen-lockfile && pnpm run pack:local", { exact: false }),
-  ).toBeVisible();
-  await build.focus();
+  const npm = tablist.getByRole("tab", { name: "npm" });
+  const local = tablist.getByRole("tab", { name: "Local build" });
+  await expect(page.getByText("npm install @santi020k/site", { exact: false })).toBeVisible();
+  await npm.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(install).toBeFocused();
-  await expect(page.getByText(`cp ../site/dist/${packageVersion}/*.tgz`, { exact: false })).toBeVisible();
+  await expect(local).toBeFocused();
+  await expect(page.getByText(`cp ../site/dist/${packageVersion}/santi020k-site.tgz`, { exact: false })).toBeVisible();
 });
 
-test("provides a local installation path for every package guide", async ({ page }) => {
+test("links every module to one npm package and supports a local build", async ({ page }) => {
   for (const { slug } of sitePackages) {
     const response = await page.request.get(`/packages/${slug}/`);
     expect(response.ok()).toBeTruthy();
     const html = await response.text();
     expect(html).toContain('href="/quickstart/#install"');
-    expect(html).not.toContain("www.npmjs.com/package/@santi020k/site");
-    expect(html).not.toMatch(/pnpm add (?:-D )?@santi020k\/site/u);
+    expect(html).toContain('href="https://www.npmjs.com/package/@santi020k/site"');
+    expect(html).not.toContain("www.npmjs.com/package/@santi020k/site-");
   }
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/quickstart/#install");
   await expect(page.locator("h2#install")).toBeVisible();
-  const build = page.locator('[role="tabpanel"]:visible').filter({ hasText: "pnpm run pack:local" });
-  await expect(build.locator("pre")).toBeVisible();
-  expect(await build.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-  await page.getByRole("tab", { name: "2. Install" }).click();
-  const commands = page.locator('[role="tabpanel"]:visible').filter({ hasText: "npm install" });
-  await expect(commands.locator("pre")).toBeVisible();
-  expect(await commands.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-  for (const name of sitePackages.map(({ slug }) => slug)) {
-    await expect(commands).toContainText(`santi020k-${name}.tgz`);
-  }
+  const npm = page.locator('[role="tabpanel"]:visible').filter({ hasText: "npm install @santi020k/site" });
+  await expect(npm.locator("pre")).toBeVisible();
+  expect(await npm.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole("tab", { name: "Local build" }).click();
+  const local = page.locator('[role="tabpanel"]:visible').filter({ hasText: "pnpm run pack:local" });
+  await expect(local).toContainText("npm install ./vendor/santi020k-site.tgz");
+  expect(await local.locator("pre").evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -138,6 +133,16 @@ test("serves the production security headers from public/_headers", async ({ req
   expect(hidden.status()).toBe(404);
 });
 
+test("respects reduced motion and provides a keyboard shortcut to the main content", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/quickstart/");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
 test("keeps long exports and guide navigation inside a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const route of ["/quickstart/", "/packages/", "/packages/site-feedback/"]) {
@@ -146,7 +151,7 @@ test("keeps long exports and guide navigation inside a narrow phone", async ({ p
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, route).toBeLessThanOrEqual(1);
   }
-  const pager = page.getByRole("navigation", { name: "More packages" });
+  const pager = page.getByRole("navigation", { name: "More modules" });
   await expect(pager.getByRole("link")).toHaveCount(2);
   await pager.scrollIntoViewIfNeeded();
   for (const link of await pager.getByRole("link").all()) await expect(link).toBeInViewport({ ratio: 1 });
@@ -162,9 +167,9 @@ test("opens each package guide from the package index", async ({ page }) => {
     );
   }
 
-  await page.getByRole("link", { exact: true, name: "@santi020k/site-verify" }).click();
+  await page.getByRole("link", { exact: true, name: "@santi020k/site/verify" }).click();
   await expect(page).toHaveURL(/\/packages\/site-verify\/$/u);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("@santi020k/site-verify");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("@santi020k/site/verify");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://site.santi020k.com/packages/site-verify/",
@@ -172,7 +177,7 @@ test("opens each package guide from the package index", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Packages");
   await expect(page.getByRole("link", { name: "Changelog", exact: true })).toHaveAttribute(
     "href",
-    "https://github.com/santi020k/site/blob/main/packages/site-verify/CHANGELOG.md",
+    "https://github.com/santi020k/site/blob/main/packages/site/CHANGELOG.md",
   );
   await expect(page.getByRole("heading", { level: 2, name: "Install" })).toBeVisible();
   // README tables scroll inside a labelled, focusable region instead of widening the page.
@@ -185,8 +190,8 @@ test("opens each package guide from the package index", async ({ page }) => {
     await expect(page).toHaveURL(/#runRouteContractInput$/iu);
   }
 
-  await page.getByRole("link", { name: /Next\s*@santi020k\/site-brand/u }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("@santi020k/site-brand");
+  await page.getByRole("link", { name: /Next\s*@santi020k\/site\/brand/u }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("@santi020k/site/brand");
 });
 
 test("serves llms.txt, robots.txt, and branded 404 page", async ({ page }) => {

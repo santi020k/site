@@ -1,46 +1,44 @@
-# Site release plan
+# Site 1.0 release review
 
-These are proposed milestones for all four packages. Record the commit, package versions and test results
-in each release pull request. Keep later changes out of the current release until its checks pass.
+The compatibility baseline is [Site 0.8.0](https://github.com/santi020k/site/releases/tag/v0.8.0).
+Use the [release workflow](../CONTRIBUTING.md#releasing) to prepare the new version.
 
-## 0.4.0 · First npm install
+## Public surface
 
-[PR #2](https://github.com/santi020k/site/pull/2) prepares the preview server and audit changes.
-Verify that the preview applies `_headers`, hides the configuration files and reports a blocked script
-in `consoleErrors`. Check that a malformed rule produces `invalid-headers-file`.
+| Area         | Keep compatible through 1.x                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Imports      | `@santi020k/site/astro`, `/feedback`, `/brand` and `/verify`, including their public types                                                                                |
+| Astro        | `SiteDocument.astro`, `LegalShell.astro`, layout props, named slots, `#main-content`, the shell stylesheet path and its width and gutter variables                        |
+| Feedback     | Request methods, HTTP status and error codes, cancellation reasons, stored voter identity, anonymous submissions, ten-second default timeout and optional response limits |
+| Brand        | `mask-icon.svg`, `maskable-icon.svg` and `apple-touch-icon.png` with a default size of 180 pixels                                                                         |
+| Verification | Audit finding codes, route reports, static preview redirects and header handling                                                                                          |
 
-The GitHub tag `v0.3.0` exists, but npm had none of the four packages at planning time.
-On the later 0.3.0 checkout, `quality release publish --dry-run` stops because the tag already exists.
-Leave that tag intact. Use the reviewed 0.4.0 merge for the first publication.
+Use documented exports. Internal file paths, generated bundle names, error prose and exact CSS
+measurements may change. Removals, new required arguments and incompatible behavior require a
+major release. Keep the current peer ranges and Node minimum unless a reviewed change explains
+the migration.
 
-1. In a clean checkout of that merge, run `quality release check`, `pnpm check` and
-   `quality release publish --dry-run`. Confirm all four versions agree and the proposed tag is absent.
-2. Run `pnpm run check:consumer`. It builds and packs the four packages, then uses npm to install the
-   tarballs in a temporary Astro project with the website's versions of Astro, Lumen UI and OG.
-   It checks the documented exports and feedback dependency, generates icons, builds the document and
-   legal shells and audits the output. npm needs registry access for any uncached dependencies.
-3. Follow [Releasing](../CONTRIBUTING.md#releasing) for the first owner publication and trusted publishing.
-   If interrupted, check which versions npm serves, finish only the missing ones from the same commit and
-   rerun its Release workflow. Verify the tag points to that commit and repeat the install from npm.
+## Upgrade and recovery
 
-### Before switching the guides to npm
+Preserve theme and voter storage keys. Keep voter IDs to 16–200 visible ASCII characters. A failed
+custom voter provider allows an anonymous board read and prevents a vote. The built-in provider
+keeps an in-memory identity when storage is blocked. If a receipt is lost, refresh the board or
+retain the draft before offering another write. See [feedback recovery](../packages/site/docs/feedback.md#recovering-after-a-write).
 
-Run `pnpm run pack:local` to create the same files that the isolated install uses. Copy the versioned
-tarballs into a fresh project using both quickstart tabs and run `npm ci` with its new lockfile.
-After every package is available at the same version, repeat the install from the registry. Only then
-add npm links and registry commands to the guides, metadata and browser checks. Keep the local path
-for testing changes before publication.
+Make the build directory self-contained. The preview and audit ignore links to outside files
+and aliases to host configuration. Use the normal browser scroll behavior for reduced motion.
 
-## 0.5.0 · Pilot on two sites
+## Release checks
 
-Try the published packages in one product site with the local feedback mock and one documentation site
-with long tables. Check a submission and a vote offline, confirm the mock is absent from production,
-and compare icons, routes and metadata with each site's previous build. Test light and dark modes on
-desktop and mobile. Use the pilot results to decide which package changes justify this minor release.
-
-## 1.0.0 · Compatibility
-
-Upgrade both pilots from 0.5.0 using only the documented steps. Check the public imports, layout props,
-feedback errors, audit findings and generated icon names against the previous version. Resolve any
-undocumented differences. Require both pilots to build, pass their browser tests and return to the
-previous version with their saved lockfiles before approving v1.
+1. Run `pnpm check` with Chromium installed. Check the keyboard skip link, wide tables, both
+   themes and narrow screens. Review the audit and package checks.
+2. Run `pnpm run check:consumer`. This builds an isolated Astro site from the tarball, verifies
+   slots, styles, icons and preview headers, and checks that the production preview has no mock
+   feedback API. It compares ESM exports, TypeScript declarations, props and package metadata
+   with 0.8.0. The local client and middleware trade versions to test both directions of a change.
+3. Review the release PR and generated changelog. After publication, verify the release tag,
+   registry integrity, npm provenance and live documentation revision. Run
+   `node scripts/check-consumer.mjs --registry` from that tag.
+4. To roll back an application, restore its prior lockfile and manifest and rebuild. Keep user
+   storage intact. If a publication is incomplete, rerun the release workflow at the same revision.
+   Never move a published tag.

@@ -34,33 +34,30 @@ shell and keeps only its own brand palette, copy, and product demos.
 
 ## Packages
 
-| Package                                                        | Responsibility                                                                                                                                                                           |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@santi020k/site-astro`](packages/site-astro/README.md)       | `santiSite()` Astro integration, Lumen Rolldown chunking, `SiteDocument` and `LegalShell` layouts, the `scrollableTables()` Markdown plugin, and SEO/i18n/`llms.txt` helpers.            |
-| [`@santi020k/site-feedback`](packages/site-feedback/README.md) | Typed Observatory feedback API client plus local Vite dev middleware for offline board testing.                                                                                          |
-| [`@santi020k/site-verify`](packages/site-verify/README.md)     | Built-HTML auditor for metadata, internal links and fragments, assets, image `alt`, and sitemap coverage; preview server that applies `_headers`; Playwright + axe-core contract helper. |
-| [`@santi020k/site-brand`](packages/site-brand/README.md)       | Deterministic `mask-icon.svg`, `maskable-icon.svg`, `apple-touch-icon.png`, and light/dark README hero SVGs.                                                                             |
+Install [`@santi020k/site`](https://www.npmjs.com/package/@santi020k/site) once and import the modules you need.
 
-All four packages share one fixed version number. The repository's own documentation website (`apps/website`,
-`site.santi020k.com`) dogfoods all four packages directly, and renders each package README as a guide page at
-`site.santi020k.com/packages/<name>/`. Start with the [quickstart](https://site.santi020k.com/quickstart/).
+```sh
+npm install @santi020k/site
+```
+
+| Import                                                       | Responsibility                                             |
+| ------------------------------------------------------------ | ---------------------------------------------------------- |
+| [`@santi020k/site/astro`](packages/site/docs/astro.md)       | Astro 7 integration, layouts, metadata and Markdown tables |
+| [`@santi020k/site/feedback`](packages/site/docs/feedback.md) | Typed feedback client and offline Vite mock                |
+| [`@santi020k/site/verify`](packages/site/docs/verify.md)     | Static audits, preview server and browser tests            |
+| [`@santi020k/site/brand`](packages/site/docs/brand.md)       | SVG artwork and icon generation                            |
+
+The [quickstart](https://site.santi020k.com/quickstart/) covers Astro setup and optional peers.
+See the [migration guide](packages/site/README.md#moving-from-standalone-packages) for the earlier standalone names.
 
 ## Install from source
 
-The first npm release is pending. In the Site checkout, build local packages with Node.js 22.23.4 or newer
-and pnpm 12.29.0.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm run pack:local
-```
-
-The tarballs land in `dist/<version>/`. Follow the [local install guide](https://site.santi020k.com/quickstart/#install)
-to copy them into your Astro site and install them with npm. Install the shell and feedback client together.
+Run `pnpm install --frozen-lockfile` followed by `pnpm run pack:local` in this checkout.
+Use `npm install /path/to/site/dist/<version>/santi020k-site.tgz` in the consuming project.
 
 ## Develop
 
-Workspace requirements: Node.js 22.23.4 or newer and pnpm 12.29.0.
+Workspace requirements: Node.js 22.23.4 or newer and pnpm 12.30.1.
 
 ```sh
 pnpm install

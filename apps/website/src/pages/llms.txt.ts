@@ -1,4 +1,4 @@
-import { renderLlmsTxt } from "@santi020k/site-astro";
+import { renderLlmsTxt } from "@santi020k/site/astro";
 import type { APIRoute } from "astro";
 import { sitePackages } from "../lib/packages";
 
@@ -12,7 +12,7 @@ export const GET: APIRoute = () =>
             { description: "Architecture overview and package matrix", href: "/", title: "Overview" },
             { description: "Six-step migration guide for Astro 7 sites", href: "/quickstart/", title: "Quickstart" },
             {
-              description: "Reference for site-astro, site-feedback, site-verify, and site-brand",
+              description: "Import astro, feedback, verify and brand from @santi020k/site",
               href: "/packages/",
               title: "Packages",
             },
@@ -26,7 +26,7 @@ export const GET: APIRoute = () =>
             href: `/packages/${pkg.slug}/`,
             title: pkg.name,
           })),
-          title: "Package guides",
+          title: "Module guides",
         },
       ],
       siteUrl: "https://site.santi020k.com",

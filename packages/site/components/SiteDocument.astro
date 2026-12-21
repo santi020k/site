@@ -1,0 +1,95 @@
+---
+import "@santi020k/lumen-astro/styles.css";
+import "../styles/shell.css";
+
+import { BackToTop, Icon, SkipLink } from "@santi020k/lumen-astro";
+import UIPrimitives from "@santi020k/lumen-astro/runtime";
+import MetadataHead from "@santi020k/og/astro/head";
+import type { PageMetadata, SiteMetadataOptions } from "@santi020k/og/metadata";
+import { type JsonLdDocument, serializeJsonLd } from "@santi020k/og/schema";
+// Relative import of the compiled helpers: `dist` ships in the npm tarball next to `components`.
+import { type LocaleAlternate, type OgRouteManifestLike, resolveManifestOgImage } from "../dist/astro/index.js";
+
+interface Props {
+  alternates?: readonly LocaleAlternate[];
+  lang?: string;
+  maskIconColor?: string;
+  page: PageMetadata;
+  routeManifest?: OgRouteManifestLike;
+  site: SiteMetadataOptions;
+  siteName: string;
+  structuredData?: JsonLdDocument;
+  themeColorDark?: string;
+  themeColorLight?: string;
+  themeStorageKey: string;
+}
+
+const {
+  alternates = [],
+  lang = "en",
+  maskIconColor = "#1b1a4b",
+  page,
+  routeManifest,
+  site,
+  siteName,
+  structuredData,
+  themeColorDark = "#0e0e20",
+  themeColorLight = "#f5f5fa",
+  themeStorageKey,
+} = Astro.props;
+
+const generatedImageUrl = routeManifest
+  ? resolveManifestOgImage(routeManifest, page.pathname, site.siteUrl)
+  : undefined;
+// Generated manifest images need alt text, so they reuse the page image or the site default image.
+const baseImage = page.image ?? site.defaultImage;
+const metadataPage =
+  generatedImageUrl && baseImage ? { ...page, image: { ...baseImage, url: generatedImageUrl } } : page;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ themeStorageKey }}>
+      let theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      try {
+        const storedTheme = localStorage.getItem(themeStorageKey);
+        if (storedTheme === "light" || storedTheme === "dark") theme = storedTheme;
+      } catch {
+        // Keep system preference when storage is unavailable.
+      }
+      document.documentElement.dataset.theme = theme;
+    </script>
+    <MetadataHead page={metadataPage} site={site} noindexPolicy="minimal" />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    <meta name="application-name" content={siteName} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={themeColorLight} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColorDark} media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="mask-icon" href="/mask-icon.svg" color={maskIconColor} />
+    <link rel="manifest" href="/site.webmanifest" />
+    {structuredData && <script type="application/ld+json" set:html={serializeJsonLd(structuredData)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink href="#main-content">Skip to content</SkipLink>
+    <UIPrimitives />
+    <div class="santi-site-shell">
+      <slot name="header" />
+      <main id="main-content" class="santi-site-main" tabindex="-1">
+        <slot />
+      </main>
+      <slot name="footer" />
+    </div>
+    <BackToTop focusTarget="#main-content" revealAfter={640}>
+      <Icon decorative name="arrow-up" size="sm" />
+      Back to top
+    </BackToTop>
+  </body>
+</html>

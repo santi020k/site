@@ -1,12 +1,12 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 
-// Package pages render each package README, so the site and npm always show the same documentation.
+// Serve the shipped module guides at their original URLs.
 const packageDocs = defineCollection({
   loader: glob({
-    base: "../../packages",
-    generateId: ({ entry }) => entry.split("/")[0] ?? entry,
-    pattern: "*/README.md",
+    base: "../../packages/site/docs",
+    generateId: ({ entry }) => `site-${entry.replace(/\.md$/u, "")}`,
+    pattern: "*.md",
   }),
 });
 

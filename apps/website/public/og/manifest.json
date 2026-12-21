@@ -10,8 +10,8 @@
           "height": 630,
           "output": "home.webp",
           "primary": true,
-          "url": "/og/home.webp?v=e8f85c337de8",
-          "version": "e8f85c337de8",
+          "url": "/og/home.webp?v=78c9367b2cd1",
+          "version": "78c9367b2cd1",
           "width": 1200
         }
       ],
@@ -24,15 +24,15 @@
     },
     "/quickstart/": {
       "alt": "Site by santi020k — quickstart for Astro product and docs sites",
-      "description": "Set up Site in six steps. Install the packages, configure Astro 7, wrap the layout, generate icons, audit the build and test with Playwright.",
+      "description": "Set up Site in six steps. Install Site, configure Astro 7, wrap the layout, generate icons, audit the build and test with Playwright.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "quickstart.webp",
           "primary": true,
-          "url": "/og/quickstart.webp?v=cfb94c76bdd6",
-          "version": "cfb94c76bdd6",
+          "url": "/og/quickstart.webp?v=7e9094ce3846",
+          "version": "7e9094ce3846",
           "width": 1200
         }
       ],
@@ -43,16 +43,16 @@
       "title": "Quickstart"
     },
     "/packages/": {
-      "alt": "Site by santi020k — four focused site packages",
-      "description": "Four modular ESM packages covering Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.",
+      "alt": "Site by santi020k — four Site modules",
+      "description": "One npm package with four modules for Astro shell components, Observatory feedback, static verification, and deterministic SVG/icon branding.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "packages.webp",
           "primary": true,
-          "url": "/og/packages.webp?v=1e48565a3dcb",
-          "version": "1e48565a3dcb",
+          "url": "/og/packages.webp?v=9dd186c4a1a0",
+          "version": "9dd186c4a1a0",
           "width": 1200
         }
       ],
@@ -63,7 +63,7 @@
       "title": "Packages"
     },
     "/packages/site-astro/": {
-      "alt": "@santi020k/site-astro — astro shell package for Astro sites",
+      "alt": "@santi020k/site/astro — astro shell package for Astro sites",
       "description": "Astro 7 integration, SiteDocument and LegalShell layouts, Markdown table plugin, and llms.txt, robots, and hreflang helpers.",
       "images": [
         {
@@ -71,8 +71,8 @@
           "height": 630,
           "output": "package-site-astro.webp",
           "primary": true,
-          "url": "/og/package-site-astro.webp?v=203e3796a9b2",
-          "version": "203e3796a9b2",
+          "url": "/og/package-site-astro.webp?v=7dcbc4320897",
+          "version": "7dcbc4320897",
           "width": 1200
         }
       ],
@@ -81,10 +81,10 @@
         "WebPage",
         "SoftwareSourceCode"
       ],
-      "title": "@santi020k/site-astro"
+      "title": "@santi020k/site/astro"
     },
     "/packages/site-feedback/": {
-      "alt": "@santi020k/site-feedback — feedback package for Astro sites",
+      "alt": "@santi020k/site/feedback — feedback package for Astro sites",
       "description": "Typed Observatory feedback client for public ideas, moderated submissions, and votes, with an offline Vite dev mock of the API.",
       "images": [
         {
@@ -92,8 +92,8 @@
           "height": 630,
           "output": "package-site-feedback.webp",
           "primary": true,
-          "url": "/og/package-site-feedback.webp?v=ac67d5b08ec7",
-          "version": "ac67d5b08ec7",
+          "url": "/og/package-site-feedback.webp?v=a2728e6e3891",
+          "version": "a2728e6e3891",
           "width": 1200
         }
       ],
@@ -102,10 +102,10 @@
         "WebPage",
         "SoftwareSourceCode"
       ],
-      "title": "@santi020k/site-feedback"
+      "title": "@santi020k/site/feedback"
     },
     "/packages/site-verify/": {
-      "alt": "@santi020k/site-verify — verification package for Astro sites",
+      "alt": "@santi020k/site/verify — verification package for Astro sites",
       "description": "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist with its _headers, and run Playwright contracts.",
       "images": [
         {
@@ -113,8 +113,8 @@
           "height": 630,
           "output": "package-site-verify.webp",
           "primary": true,
-          "url": "/og/package-site-verify.webp?v=348f7c22eb05",
-          "version": "348f7c22eb05",
+          "url": "/og/package-site-verify.webp?v=4d012ba603a2",
+          "version": "4d012ba603a2",
           "width": 1200
         }
       ],
@@ -123,10 +123,10 @@
         "WebPage",
         "SoftwareSourceCode"
       ],
-      "title": "@santi020k/site-verify"
+      "title": "@santi020k/site/verify"
     },
     "/packages/site-brand/": {
-      "alt": "@santi020k/site-brand — brand assets package for Astro sites",
+      "alt": "@santi020k/site/brand — brand assets package for Astro sites",
       "description": "Generate mask icons, maskable icons, and an opaque apple-touch-icon.png from one favicon.svg, plus light and dark README hero SVGs.",
       "images": [
         {
@@ -134,8 +134,8 @@
           "height": 630,
           "output": "package-site-brand.webp",
           "primary": true,
-          "url": "/og/package-site-brand.webp?v=6c546a8608d2",
-          "version": "6c546a8608d2",
+          "url": "/og/package-site-brand.webp?v=be2a9e9eac73",
+          "version": "be2a9e9eac73",
           "width": 1200
         }
       ],
@@ -144,7 +144,7 @@
         "WebPage",
         "SoftwareSourceCode"
       ],
-      "title": "@santi020k/site-brand"
+      "title": "@santi020k/site/brand"
     },
     "/privacy/": {
       "alt": "Site by santi020k — privacy policy rendered with LegalShell",
@@ -155,8 +155,8 @@
           "height": 630,
           "output": "privacy.webp",
           "primary": true,
-          "url": "/og/privacy.webp?v=f25bc3276cfc",
-          "version": "f25bc3276cfc",
+          "url": "/og/privacy.webp?v=d95cdc2e1af0",
+          "version": "d95cdc2e1af0",
           "width": 1200
         }
       ],

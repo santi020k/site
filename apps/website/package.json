@@ -2,7 +2,7 @@
   "name": "@santi020k/site-website",
   "version": "0.0.0",
   "private": true,
-  "description": "Documentation website for Site by santi020k, dogfooding @santi020k/site-*.",
+  "description": "Documentation website built with @santi020k/site.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -29,17 +29,16 @@
     "@astrojs/sitemap": "catalog:",
     "@santi020k/lumen-astro": "catalog:",
     "@santi020k/og": "catalog:",
-    "@santi020k/site-astro": "workspace:*"
+    "@santi020k/site": "workspace:*"
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
     "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@santi020k/astro-doctor": "catalog:",
-    "@santi020k/site-brand": "workspace:*",
-    "@santi020k/site-verify": "workspace:*",
     "@types/node": "catalog:",
     "astro": "catalog:",
+    "sharp": "catalog:",
     "typescript": "catalog:",
     "wrangler": "catalog:"
   },

@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
-import { auditBuiltSite, createStaticPreviewServer } from "@santi020k/site-verify";
+import { auditBuiltSite, createStaticPreviewServer } from "@santi020k/site/verify";
 
 const { packageVersion, sitePackages } = JSON.parse(readFileSync("packages.json", "utf8"));
 
 await Promise.all(
   sitePackages.map(async ({ name, exports }) => {
-    const manifest = JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8"));
-    assert.equal(manifest.version, packageVersion, name);
-    if (name === "@santi020k/site-astro") {
-      assert.equal(manifest.dependencies["@santi020k/site-feedback"], packageVersion);
-    }
     const api = await import(name);
     for (const key of exports) {
       // Both Astro components are imported and rendered by the sample page.
@@ -38,9 +33,34 @@ try {
   const html = await response.text();
   assert.match(html, /id="main-content"/u);
   assert.match(html, /<h1>Privacy<\/h1>/u);
+  for (const expected of [
+    "Fixture navigation",
+    "Fixture credits",
+    'name="fixture"',
+    "Feedback stays on this device.",
+    "santi-site-shell",
+    "santi-site-main",
+    "santi-legal-shell",
+    "santi-legal-body",
+  ]) {
+    assert.ok(html.includes(expected), expected);
+  }
+  const icons = ["favicon.svg", "mask-icon.svg", "apple-touch-icon.png", "site.webmanifest"];
+  await Promise.all(
+    [...icons, "maskable-icon.svg"].map(async (name) => {
+      if (icons.includes(name)) assert.ok(html.includes(`href="/${name}"`), name);
+      const asset = await fetch(new URL(name, origin));
+      assert.equal(asset.status, 200, name);
+      assert.ok((await asset.arrayBuffer()).byteLength > 0);
+    }),
+  );
+  const css = readFileSync("node_modules/@santi020k/site/styles/shell.css", "utf8");
+  for (const hook of ["--site-width", "--site-gutter", ".santi-site-main", ".table-scroll"]) {
+    assert.ok(css.includes(hook), hook);
+  }
   assert.equal((await fetch(`${origin}/_headers`)).status, 404);
   assert.equal((await fetch(`${origin}/api/feedback/projects/site/config`)).status, 404);
 } finally {
   preview.close();
 }
-console.log(`Verified ${sitePackages.length} installed Site packages at ${packageVersion}`);
+console.log(`Verified ${sitePackages.length} installed Site modules at ${packageVersion}`);
