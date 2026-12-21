@@ -2,6 +2,12 @@
 
 The [earlier module histories](https://github.com/santi020k/site/tree/main/docs/history) cover changes through 0.4.0.
 
+## 1.0.0
+
+### Major Changes
+
+- Stabilize the four Site imports, Astro layouts and shell stylesheet. Use visible ASCII voter IDs. A failing custom voter provider permits anonymous reads and blocks votes locally. Feedback errors suppress echoed tokens. Static checks and previews now agree on file boundaries and the shell honors reduced motion. ([#13](https://github.com/santi020k/site/pull/13))
+
 ## 0.8.0
 
 ### Minor Changes
