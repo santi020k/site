@@ -65,7 +65,7 @@
     "publint": "catalog:",
     "satteri": "catalog:",
     "sharp": "catalog:",
-    "typescript": "catalog:"
+    "typescript-7": "catalog:"
   },
   "peerDependencies": {
     "@santi020k/lumen-astro": ">=6.0.0 <7",
