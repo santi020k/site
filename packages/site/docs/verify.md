@@ -56,6 +56,10 @@ quoting do not matter, and only `<head>` is used for `<title>` (inline SVG title
 | `missing-asset`                                                                       | every page, `checkLinks`                | Internal `<img src>` and `<link>` icons, manifests, stylesheets, and preloads match a file in `distDir`.                                                                                                              |
 | `missing-from-sitemap`, `noindex-in-sitemap`                                          | indexable pages, `checkSitemapCoverage` | `sitemap-index.xml` and the sitemaps it lists include every audited indexable route and no route that declares `noindex`.                                                                                             |
 
+The audit and preview resolve file links inside the build directory. Links to outside files and
+aliases for `_headers`, `_redirects` or `_routes.json` cannot satisfy a public link check. Keep
+the headers file inside the build directory as well.
+
 Pages that declare robots `noindex` skip the indexable-only checks.
 
 Link checks only follow URLs on the `siteUrl` origin and inside its base path; other origins and schemes such as

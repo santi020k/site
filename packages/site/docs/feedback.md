@@ -78,6 +78,20 @@ visitor or leave it out. The client rejects a mismatched project slug or invalid
   nonnegative safe integers. Invalid voting data skips the affected idea or rejects the vote with `INVALID_RESPONSE`.
 - `getProjectConfig({ signal?, timeoutMs?, maxResponseBytes? })` returns the project's locales and Turnstile settings.
 
+Use a stable voter ID with 16 to 200 visible ASCII characters. If the provider throws or returns
+an unusable ID, board reads continue anonymously. Voting fails locally with `INVALID_VOTER`.
+If the API echoes a submitted voter or Turnstile token in an error, the client substitutes a
+generic message or `HTTP_ERROR` code for the affected field and preserves the HTTP status.
+
+### Recovering after a write
+
+A timeout, lost connection or unreadable receipt can happen after a successful write. Refresh the
+board with the same voter ID before offering another vote. A second toggle can undo the first.
+Keep the draft after an uncertain submission and ask the author before resending it. A new idea
+may still be awaiting moderation even when the public board does not show it.
+
+### Handling failures
+
 Except for caller cancellation and invalid timeout or byte limits, failures reject with `ObservatoryFeedbackError` (`code`, `status`, and `cause` when present):
 
 | `code`                                                                                                                          | When                                                                                        |

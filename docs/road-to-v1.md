@@ -1,34 +1,44 @@
-# Site release plan
+# Site 1.0 release review
 
-## Published baseline
+The compatibility baseline is [Site 0.8.0](https://github.com/santi020k/site/releases/tag/v0.8.0).
+Use the [release workflow](../CONTRIBUTING.md#releasing) to prepare the new version.
 
-[0.5.0](https://github.com/santi020k/site/releases/tag/v0.5.0) combined the Astro, feedback, brand
-and verification modules in `@santi020k/site`. Keep the four subpaths and the existing documentation
-URLs. [0.6.0](https://github.com/santi020k/site/releases/tag/v0.6.0) added the browser voter provider
-and fixed local development routing for feedback.
-[0.7.0](https://github.com/santi020k/site/releases/tag/v0.7.0) added per-call feedback deadlines.
-Keep the ten-second default and preserve caller cancellation throughout the response body.
+## Public surface
 
-## 0.8.0 · Feedback response limits
+| Area         | Keep compatible through 1.x                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Imports      | `@santi020k/site/astro`, `/feedback`, `/brand` and `/verify`, including their public types                                                                                |
+| Astro        | `SiteDocument.astro`, `LegalShell.astro`, layout props, named slots, `#main-content`, the shell stylesheet path and its width and gutter variables                        |
+| Feedback     | Request methods, HTTP status and error codes, cancellation reasons, stored voter identity, anonymous submissions, ten-second default timeout and optional response limits |
+| Brand        | `mask-icon.svg`, `maskable-icon.svg` and `apple-touch-icon.png` with a default size of 180 pixels                                                                         |
+| Verification | Audit finding codes, route reports, static preview redirects and header handling                                                                                          |
 
-Limit large replies per client or per request. Keep existing clients unlimited by default. Test
-UTF-8 byte counts, compressed responses, inaccurate lengths, HTTP errors and stream cancellation.
-A submission may succeed even when the client cannot read its receipt.
+Use documented exports. Internal file paths, generated bundle names, error prose and exact CSS
+measurements may change. Removals, new required arguments and incompatible behavior require a
+major release. Keep the current peer ranges and Node minimum unless a reviewed change explains
+the migration.
 
-Run `pnpm check` and `pnpm run check:consumer`. The latter installs the archive, compiles the
-browser client and builds, audits and previews an Astro site before installing the 0.7.0 baseline.
-Compare values and types in all four modules, component props, published asset paths, engine
-requirements and peer dependencies. Review CSS behavior and icon names separately.
+## Upgrade and recovery
 
-## 1.0.0 · Compatibility
+Preserve theme and voter storage keys. Keep voter IDs to 16–200 visible ASCII characters. A failed
+custom voter provider allows an anonymous board read and prevents a vote. The built-in provider
+keeps an in-memory identity when storage is blocked. If a receipt is lost, refresh the board or
+retain the draft before offering another write. See [feedback recovery](../packages/site/docs/feedback.md#recovering-after-a-write).
 
-1. Install the candidate in a feedback site and a documentation site with wide tables. Build both, run
-   their browser suites, then restore their previous manifests and frozen lockfiles and test again.
-2. Check voting with stored and blocked browser storage, cancellation during navigation and recovery
-   after a timeout. Confirm submissions omit voter IDs. Exercise the mock locally and verify the
-   production preview omits it.
-3. Review type-only exports, component props, CSS paths, icon names, audit findings and error codes.
-   Check keyboard access, desktop and mobile layout, and both color schemes. Document intentional
-   differences before tagging v1.
-4. Follow [Releasing](../CONTRIBUTING.md#releasing). Record the source revision, registry integrity,
-   npm provenance and upgrade results in the release review. Smoke-test all four imports from npm.
+Make the build directory self-contained. The preview and audit ignore links to outside files
+and aliases to host configuration. Use the normal browser scroll behavior for reduced motion.
+
+## Release checks
+
+1. Run `pnpm check` with Chromium installed. Check the keyboard skip link, wide tables, both
+   themes and narrow screens. Review the audit and package checks.
+2. Run `pnpm run check:consumer`. This builds an isolated Astro site from the tarball, verifies
+   slots, styles, icons and preview headers, and checks that the production preview has no mock
+   feedback API. It compares ESM exports, TypeScript declarations, props and package metadata
+   with 0.8.0. The local client and middleware trade versions to test both directions of a change.
+3. Review the release PR and generated changelog. After publication, verify the release tag,
+   registry integrity, npm provenance and live documentation revision. Run
+   `node scripts/check-consumer.mjs --registry` from that tag.
+4. To roll back an application, restore its prior lockfile and manifest and rebuild. Keep user
+   storage intact. If a publication is incomplete, rerun the release workflow at the same revision.
+   Never move a published tag.
