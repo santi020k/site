@@ -13,20 +13,20 @@ catalog:
   "@astrojs/markdown-satteri": 0.5.0
   "@astrojs/sitemap": 3.7.8
   "@axe-core/playwright": 4.14.1
-  # Pawl 1.0.0 requires exactly this Biome version.
-  "@biomejs/biome": 2.6.10
+  # Pawl 1.1.0 requires exactly this Biome version.
+  "@biomejs/biome": 2.6.11
   "@commitlint/config-conventional": 21.3.0
   "@playwright/test": 1.66.1
   "@santi020k/astro-doctor": 2.0.0
   "@santi020k/commitprompt": 2.1.0
   "@santi020k/lumen-astro": 6.1.0
   "@santi020k/og": 2.0.1
-  "@santi020k/pawl": 1.0.0
-  "@santi020k/pawl-policy": 1.0.0
+  "@santi020k/pawl": 1.1.0
+  "@santi020k/pawl-policy": 1.1.0
   "@santi020k/tilde": 1.1.0
   "@types/node": 26.6.12
   astro: 7.5.2
-  knip: 6.56.2
+  knip: 6.57.0
   lint-staged: 17.7.0
   publint: 0.3.25
   satteri: 0.11.7
