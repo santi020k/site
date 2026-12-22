@@ -1,26 +1,18 @@
-<p align="center">
-  <a href="README.md">
+<h1 align="center">
+  <a href="https://site.santi020k.com/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-dark.svg">
-      <img src="docs/assets/readme/hero-light.svg" alt="Site by santi020k — One Astro shell. Every product site." width="1200" height="360">
+      <img src="docs/assets/readme/hero-light.svg" alt="Site by santi020k — One Astro shell. Every product site." width="1200">
     </picture>
   </a>
-</p>
-
-<h1 align="center">Site by santi020k</h1>
-
-<p align="center">Shared Astro shell, Observatory feedback kit, static artifact verifier, and brand asset generators for Santiago-owned sites.</p>
+</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-363396?style=flat-square" alt="License: MIT"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/workspace-Monorepo-1b1a4b?style=flat-square" alt="Workspace: Monorepo"></a>
 </p>
 
-Reusable Astro site foundation built on top of [`@santi020k/lumen-astro`](https://lumen.santi020k.com) and
-[`@santi020k/og`](https://og.santi020k.com). Instead of copying header/footer chrome, Lumen Rolldown chunking rules,
-bilingual `hreflang` helpers, `llms.txt` generators, Observatory feedback proxies, Playwright accessibility suites,
-icon scripts, and README hero SVGs across 30+ product and documentation websites, each site configures the shared
-shell and keeps only its own brand palette, copy, and product demos.
+[`@santi020k/site`](packages/site/README.md) provides a shared Astro shell built on [Lumen UI](https://lumen.santi020k.com) and [OG](https://og.santi020k.com). It handles navigation, bilingual metadata, Observatory feedback, brand exports and Playwright checks. Each site supplies its own artwork, copy, colors and demos.
 
 <p align="center">
   <a href="https://site.santi020k.com">Website</a>

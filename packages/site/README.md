@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://site.santi020k.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/site/main/docs/assets/readme/workspace-dark.svg">
+      <img src="https://raw.githubusercontent.com/santi020k/site/main/docs/assets/readme/workspace-light.svg" alt="Site by santi020k — One Astro shell. Every product site." width="1200">
+    </picture>
+  </a>
+</p>
+
 # @santi020k/site
 
 One npm package for Astro sites. Import the modules you use. Node.js 22.23.4 or newer is required for the build tools.
