@@ -31,18 +31,39 @@ export default definePresetConfig({
       }),
     }),
     siteCatalog.card(quickstartPage, {
-      data: ({ description, title }) => ({ badge: "Quickstart", description, title, variant: "docs" }),
+      data: ({ title }) => ({
+        badge: "Guide",
+        description: "Set up Site in six steps, from the first install to browser tests.",
+        title,
+        variant: "docs",
+      }),
     }),
     siteCatalog.card(packagesPage, {
-      data: ({ description, title }) => ({ badge: "4 modules", description, title, variant: "docs" }),
+      data: ({ title }) => ({
+        badge: "4 modules",
+        description: "One npm package with four modules. Import only what you need.",
+        title,
+        variant: "docs",
+      }),
     }),
     ...sitePackages.map((pkg) =>
       siteCatalog.card(packagePage(pkg), {
-        data: ({ description, title }) => ({ badge: pkg.tag, description, title, variant: "docs" }),
+        // The full import path is wider than the card and would break in the middle of a word.
+        data: () => ({
+          badge: pkg.tag,
+          description: pkg.cardDescription,
+          title: pkg.name.replace("@santi020k/", ""),
+          variant: "docs",
+        }),
       }),
     ),
     siteCatalog.card(privacyPage, {
-      data: ({ description, title }) => ({ badge: "LegalShell demo", description, title, variant: "docs" }),
+      data: ({ title }) => ({
+        badge: "LegalShell demo",
+        description: "This website has no accounts, tracking cookies or ad beacons.",
+        title,
+        variant: "docs",
+      }),
     }),
   ],
   clean: true,

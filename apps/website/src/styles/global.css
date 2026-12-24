@@ -47,7 +47,25 @@ body {
   outline-offset: 3px;
 }
 
+code,
+pre {
+  font-family: var(--ui-font-mono);
+}
+
+/* Long lines scroll under the copy button on phones. Cover them from the button to the edge of the block. */
+.ui-code-tabs .ui-code__header::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: -0.25rem -0.75rem;
+  background: var(--ui-code-bg);
+  content: "";
+}
+
 .site-masthead {
+  /* Line the header up with the main column. */
+  --ui-site-header-max-width: calc(var(--site-width) + var(--site-gutter) * 2);
+  --ui-site-header-padding-inline: var(--site-gutter);
   border-bottom: 1px solid hsl(var(--line) / 0.65);
   background: hsl(var(--canvas) / 0.92);
   backdrop-filter: blur(12px);
@@ -316,7 +334,12 @@ body {
   color: hsl(var(--ink-soft));
 }
 
-.docs-prose code:not(pre code) {
+.docs-prose .eyebrow {
+  color: hsl(var(--brand));
+}
+
+.docs-prose code:not(pre code),
+.santi-legal-body code {
   overflow-wrap: anywhere;
   font-family: var(--ui-font-mono);
   font-size: 0.86em;
@@ -410,6 +433,10 @@ body {
   color: hsl(240 50% 97%);
 }
 
+.site-footer .footer-bottom a {
+  font-size: inherit;
+}
+
 .footer-bottom {
   width: min(var(--site-width), calc(100% - var(--site-gutter) * 2));
   margin: 2rem auto 0;
@@ -433,7 +460,11 @@ body {
   }
 
   .site-footer-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer-inner > :first-child {
+    grid-column: 1 / -1;
   }
 }
 
