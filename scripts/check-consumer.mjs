@@ -19,9 +19,10 @@ const dependencies = [
 const installed = (name) =>
   JSON.parse(readFileSync(join(website, "node_modules", name, "package.json"), "utf8")).version;
 const external = dependencies.map((name) => `${name}@${installed(name)}`);
-// Build with the last release of every other Lumen major in the peer range, then with the website's version.
+// Build with the website's Lumen version and the last release of the other major in the peer range.
+// Lumen 6 goes last because the baseline release below does not accept Lumen 7.
 const lumen = "@santi020k/lumen-astro";
-const lumenVersions = ["6.1.0", installed(lumen)];
+const lumenVersions = [installed(lumen), "6.1.0"];
 
 // The release that every later 1.x version must stay compatible with.
 const baseline = "1.0.0";
@@ -62,7 +63,8 @@ try {
   );
   execFileSync(process.execPath, ["standalone.mjs"], options);
   // Compile a browser-only client before Astro or any Node declarations are installed.
-  const tsc = join(process.cwd(), "node_modules/typescript/bin/tsc");
+  // `typescript` is Microsoft's TypeScript 6 package, which names its compiler `tsc6`.
+  const tsc = join(process.cwd(), "node_modules/typescript/bin/tsc6");
   execFileSync(
     process.execPath,
     [tsc, "--strict", "--noEmit", "--target", "ES2023", "--module", "NodeNext", "browser.ts"],
