@@ -3,7 +3,7 @@ import { packageVersion } from "./packages";
 // Quickstart code samples. They live in a module because Astro frontmatter cannot hold a template literal with a
 // "---" line, which every .astro sample has.
 
-const installTools = `npm install @santi020k/lumen-astro@6 @santi020k/og@2 @astrojs/sitemap @astrojs/markdown-satteri
+const installTools = `npm install @santi020k/lumen-astro@7 @santi020k/og@2 @astrojs/sitemap @astrojs/markdown-satteri
 npm install -D sharp@0.35.6 @playwright/test @axe-core/playwright
 npx playwright install chromium`;
 

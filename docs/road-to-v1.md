@@ -1,6 +1,6 @@
 # Site 1.0 release review
 
-The compatibility baseline is [Site 0.8.0](https://github.com/santi020k/site/releases/tag/v0.8.0).
+The compatibility baseline is [Site 1.0.0](https://github.com/santi020k/site/releases/tag/v1.0.0).
 Use the [release workflow](../CONTRIBUTING.md#releasing) to prepare the new version.
 
 ## Public surface
@@ -35,7 +35,8 @@ and aliases to host configuration. Use the normal browser scroll behavior for re
 2. Run `pnpm run check:consumer`. This builds an isolated Astro site from the tarball, verifies
    slots, styles, icons and preview headers, and checks that the production preview has no mock
    feedback API. It compares ESM exports, TypeScript declarations, props and package metadata
-   with 0.8.0. The local client and middleware trade versions to test both directions of a change.
+   with 1.0.0, and builds the shell with Lumen 6 and Lumen 7. The local client and middleware
+   trade versions to test both directions of a change.
 3. Review the release PR and generated changelog. After publication, verify the release tag,
    registry integrity, npm provenance and live documentation revision. Run
    `node scripts/check-consumer.mjs --registry` from that tag.

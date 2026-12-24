@@ -6,7 +6,7 @@ Shared Astro integration, metadata/i18n/`llms.txt` helpers, and reusable documen
 ## Install
 
 ```sh
-npm install @santi020k/site astro@7 @santi020k/lumen-astro@6 @santi020k/og@2
+npm install @santi020k/site astro@7 @santi020k/lumen-astro@7 @santi020k/og@2
 ```
 
 ## `santiSite(options)`
@@ -35,11 +35,12 @@ export default defineConfig({
 });
 ```
 
-- `lumenPhoneChunking` adds Rolldown `output.codeSplitting` groups that move Lumen's phone flag artwork
-  (`phone-flags.generated.js`) into a `lumen-phone-flags` chunk and libphonenumber's number-plan metadata into a
-  `lumen-phone-metadata` chunk. Both are only reachable from Lumen's lazily loaded phone input, so they never join
-  startup JavaScript and stay cacheable across deploys. It relies on Vite 8's Rolldown `codeSplitting`, which is why
-  the package's `astro` peer range starts at Astro 7.
+- `lumenPhoneChunking` adds Rolldown `output.codeSplitting` groups that move libphonenumber's number-plan metadata
+  into a `lumen-phone-metadata` chunk and, with Lumen 6, the phone flag artwork (`phone-flags.generated.js`) into a
+  `lumen-phone-flags` chunk. Both are only reachable from Lumen's lazily loaded phone input, so they never join
+  startup JavaScript and stay cacheable across deploys. Lumen 7 already loads each flag from its own small file, and
+  the integration leaves those files alone. It relies on Vite 8's Rolldown `codeSplitting`, which is why the
+  package's `astro` peer range starts at Astro 7.
 - `observatory` only changes `astro dev`. `astro build`, `astro preview`, and `astro sync` get no feedback plugin and
   no proxy. When the mock or proxy is active, `astro dev` changes `trailingSlash: "always"` to
   `"ignore"` for the entire dev server. This lets requests such as `/api/feedback/projects/coolstead/config`
@@ -102,6 +103,24 @@ Use `--site-width` and `--site-gutter` on your site to adjust the main column.
 
 `SiteDocument.astro` imports `@santi020k/site/astro/styles/shell.css`, which also styles `LegalShell`. Import that
 stylesheet yourself when using `LegalShell` inside a different layout.
+
+## Lumen 6 and Lumen 7
+
+The document shell works with `@santi020k/lumen-astro` 6 and 7, and the packed package is built against both before
+each release. To move to Lumen 7, update every `@santi020k/lumen-*` package together:
+
+```sh
+npm install @santi020k/site@latest @santi020k/lumen-astro@7
+```
+
+- The layouts, their props and slots, and the shell stylesheet stay the same. Follow the
+  [Lumen migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md) for icon and phone
+  helpers that your own code imports from `@santi020k/lumen-core`.
+- `SiteDocument.astro` already mounts Lumen's `UIPrimitives`. If `lumen doctor` reports `astro-runtime-missing` for a
+  site that uses the layout, don't add a second one.
+- Lumen 7 adds about 260 flag files, such as `_astro/co.generated.<hash>.js`, to every build. A page downloads one only
+  when it shows that flag. If a service worker has a precache list of everything in `_astro`, exclude
+  `_astro/??.generated.*.js`.
 
 ## Metadata helpers
 

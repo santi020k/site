@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { auditBuiltSite, createStaticPreviewServer } from "@santi020k/site/verify";
 
 const { packageVersion, sitePackages } = JSON.parse(readFileSync("packages.json", "utf8"));
@@ -14,6 +14,18 @@ await Promise.all(
     }
   }),
 );
+
+// Lumen's phone data must stay out of the scripts that every page loads.
+const lumenMajor = Number(process.argv[2]?.split(".")[0]);
+const scripts = readdirSync("dist/_astro").filter((name) => name.endsWith(".js"));
+const named = (pattern) => scripts.filter((name) => pattern.test(name));
+const phoneChunks = named(/^(?:lumen-phone-|[a-z]{2}\.generated\.)/u);
+assert.equal(named(/^lumen-phone-metadata\./u).length, 1);
+// Lumen 6 ships one flag catalog. Lumen 7 loads each flag from its own file.
+assert.equal(named(/^lumen-phone-flags\./u).length, lumenMajor === 6 ? 1 : 0);
+assert.equal(named(/^[a-z]{2}\.generated\./u).length > 200, lumenMajor === 7);
+const page = readFileSync("dist/index.html", "utf8");
+for (const name of phoneChunks) assert.ok(!page.includes(name), `The page loads ${name} at startup`);
 
 const report = await auditBuiltSite({
   distDir: "dist",
@@ -63,4 +75,6 @@ try {
 } finally {
   preview.close();
 }
-console.log(`Verified ${sitePackages.length} installed Site modules at ${packageVersion}`);
+console.log(
+  `Verified ${sitePackages.length} installed Site modules at ${packageVersion} with Lumen ${process.argv[2]}`,
+);
