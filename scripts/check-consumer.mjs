@@ -14,13 +14,18 @@ const dependencies = [
   "@astrojs/markdown-satteri",
   "@types/node",
   "@astrojs/sitemap",
-  "@santi020k/lumen-astro",
   "@santi020k/og",
 ];
-const external = dependencies.map((name) => {
-  const manifest = readFileSync(join(website, "node_modules", name, "package.json"), "utf8");
-  return `${name}@${JSON.parse(manifest).version}`;
-});
+const installed = (name) =>
+  JSON.parse(readFileSync(join(website, "node_modules", name, "package.json"), "utf8")).version;
+const external = dependencies.map((name) => `${name}@${installed(name)}`);
+// Build with the website's Lumen version and the last release of the other major in the peer range.
+// Lumen 6 goes last because the baseline release below does not accept Lumen 7.
+const lumen = "@santi020k/lumen-astro";
+const lumenVersions = [installed(lumen), "6.1.0"];
+
+// The release that every later 1.x version must stay compatible with.
+const baseline = "1.0.0";
 
 const cwd = mkdtempSync(join(tmpdir(), "site-consumer-"));
 try {
@@ -58,21 +63,30 @@ try {
   );
   execFileSync(process.execPath, ["standalone.mjs"], options);
   // Compile a browser-only client before Astro or any Node declarations are installed.
-  const tsc = join(process.cwd(), "node_modules/typescript/bin/tsc");
+  // `typescript` is Microsoft's TypeScript 6 package, which names its compiler `tsc6`.
+  const tsc = join(process.cwd(), "node_modules/typescript/bin/tsc6");
   execFileSync(
     process.execPath,
     [tsc, "--strict", "--noEmit", "--target", "ES2023", "--module", "NodeNext", "browser.ts"],
     options,
   );
-  execFileSync("npm", ["install", ...flags, "--prefer-offline", ...external], options);
-  execFileSync("npm", ["ci", ...flags, "--prefer-offline"], options);
-  execFileSync(process.execPath, ["scripts/generate-icons.mjs"], options);
-  execFileSync(join(cwd, "node_modules/.bin/astro"), ["build"], options);
-  execFileSync(process.execPath, ["verify.mjs"], options);
+  for (const version of lumenVersions) {
+    // npm stops here when the peer range rejects this Lumen version.
+    execFileSync("npm", ["install", ...flags, "--prefer-offline", ...external, `${lumen}@${version}`], options);
+    execFileSync("npm", ["ci", ...flags, "--prefer-offline"], options);
+    execFileSync(process.execPath, ["scripts/generate-icons.mjs"], options);
+    rmSync(join(cwd, "dist"), { force: true, recursive: true });
+    execFileSync(join(cwd, "node_modules/.bin/astro"), ["build"], options);
+    execFileSync(process.execPath, ["verify.mjs", version], options);
+  }
 
   // Compare every published module with the packed build. Copy declarations out of
   // node_modules so TypeScript cannot deduplicate two packages with the same version.
-  execFileSync("npm", ["install", ...flags, "--prefer-online", "previous-site@npm:@santi020k/site@0.8.0"], options);
+  execFileSync(
+    "npm",
+    ["install", ...flags, "--prefer-online", `previous-site@npm:@santi020k/site@${baseline}`],
+    options,
+  );
   cpSync(join(cwd, "node_modules/previous-site/dist"), join(cwd, "previous"), { recursive: true });
   await checkContract(cwd, "@santi020k/site", "previous-site", "previous");
   cpSync("scripts/upgrade.mjs", join(cwd, "upgrade.mjs"));
@@ -104,7 +118,7 @@ try {
     ],
     options,
   );
-  console.log("Checked packed Site exports against 0.8.0.");
+  console.log(`Checked packed Site exports against ${baseline}.`);
 } finally {
   rmSync(cwd, { force: true, recursive: true });
 }

@@ -5,6 +5,8 @@ import { repositoryUrl } from "../lib/seo";
 import BrandWordmark from "./BrandWordmark.astro";
 
 const cloneCommand = `git clone ${repositoryUrl}.git`;
+// On phones the command wraps before the repository name instead of inside it.
+const nameStart = cloneCommand.lastIndexOf("/") + 1;
 const year = new Date().getFullYear();
 ---
 
@@ -19,7 +21,7 @@ const year = new Date().getFullYear();
         built on Lumen UI and OG.
       </p>
       <div class="install-box footer-install">
-        <code>{cloneCommand}</code>
+        <code>{cloneCommand.slice(0, nameStart)}<wbr />{cloneCommand.slice(nameStart)}</code>
         <CopyButton
           size="icon"
           variant="ghost"

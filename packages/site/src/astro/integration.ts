@@ -3,8 +3,9 @@ import { createLocalFeedbackVitePlugin, type LocalFeedbackSeedItem } from "../fe
 
 export interface SantiSiteIntegrationOptions {
   /**
-   * Split Lumen's lazily loaded phone-control flag artwork (`lumen-phone-flags`) and libphonenumber
-   * number-plan metadata (`lumen-phone-metadata`) into their own cacheable chunks. Requires Astro 7 (Vite 8/Rolldown).
+   * Split libphonenumber's number-plan metadata (`lumen-phone-metadata`) and Lumen 6's flag artwork
+   * (`lumen-phone-flags`) into their own cacheable chunks. Lumen 7 already loads each flag from its own module, so
+   * those stay separate. Requires Astro 7 (Vite 8/Rolldown).
    */
   lumenPhoneChunking?: boolean;
   /**
@@ -24,6 +25,8 @@ export interface SantiSiteIntegrationOptions {
 
 // Same patterns as quality/cult-archive (`lumen-phone-flags`) and between-contractions (`phone-metadata`):
 // both modules are only reachable from Lumen's lazily imported phone-input chunk, so neither joins startup JS.
+// Lumen 7 keeps flags in `phone-flags/<region>.generated.js`. The first pattern must not match them: one shared chunk
+// would download every flag to show one.
 const LUMEN_PHONE_CHUNK_GROUPS = [
   { name: "lumen-phone-flags", test: /phone-flags\.generated\.js$/u },
   { name: "lumen-phone-metadata", test: /libphonenumber-js[/\\]metadata\./u },

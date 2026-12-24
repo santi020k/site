@@ -143,6 +143,34 @@ test("respects reduced motion and provides a keyboard shortcut to the main conte
   await expect(page.locator("#main-content")).toBeFocused();
 });
 
+test("floats the back-to-top button and ends every page at the footer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/packages/site-verify/");
+  const footer = page.locator(".site-footer");
+  const gap = await footer.evaluate(
+    (node) => document.documentElement.scrollHeight - (node.getBoundingClientRect().bottom + window.scrollY),
+  );
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+
+  const button = page.getByRole("button", { name: "Back to top" });
+  await expect(button).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("lines the header up with the main column", async ({ page }) => {
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/packages/");
+    const brand = await page.locator(".masthead-brand").boundingBox();
+    const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+    expect(Math.abs((brand?.x ?? 0) - (heading?.x ?? Number.NaN)), `${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("keeps long exports and guide navigation inside a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const route of ["/quickstart/", "/packages/", "/packages/site-feedback/"]) {

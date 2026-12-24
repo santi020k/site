@@ -32,6 +32,21 @@ a {
   flex-direction: column;
 }
 
+/* Lumen leaves the button's position to the page. Without one, it sits in a strip below the footer. */
+:where(.santi-site-shell ~ .ui-back-to-top) {
+  position: fixed;
+  z-index: 25;
+  inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+  inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+  box-shadow: 0 0.5rem 1.5rem hsl(var(--ink) / 0.14);
+}
+
+@media print {
+  :where(.santi-site-shell ~ .ui-back-to-top) {
+    display: none;
+  }
+}
+
 .santi-site-main {
   flex: 1 0 auto;
   width: min(var(--site-width, 74rem), calc(100% - var(--site-gutter, clamp(1.25rem, 3vw, 2.5rem)) * 2));

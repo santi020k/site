@@ -122,6 +122,9 @@ describe("santiSite integration", () => {
     const metadataModule =
       "/repo/node_modules/.pnpm/libphonenumber-js@1.13.19/node_modules/libphonenumber-js/metadata.max.json.js";
     const windowsMetadata = "C:\\repo\\node_modules\\libphonenumber-js\\metadata.min.json.js";
+    // Lumen 7 loads one module per flag. Grouping them would download every flag to show one.
+    const flagOnDemand = "/repo/node_modules/@santi020k/lumen-core/dist/phone-flags/co.generated.js";
+    const flagLoaders = "/repo/node_modules/@santi020k/lumen-core/dist/phone-flag-loaders.generated.js";
     const phoneInput = "/repo/node_modules/@santi020k/lumen-core/dist/phone.js";
     const parser = "/repo/node_modules/libphonenumber-js/es6/AsYouType.js";
 
@@ -129,7 +132,7 @@ describe("santiSite integration", () => {
     assert.ok(!flags.test.test(`${flagsModule}.map`));
     assert.ok(metadata.test.test(metadataModule));
     assert.ok(metadata.test.test(windowsMetadata));
-    for (const unrelated of [phoneInput, parser]) {
+    for (const unrelated of [flagOnDemand, flagLoaders, phoneInput, parser]) {
       assert.ok(!flags.test.test(unrelated) && !metadata.test.test(unrelated), unrelated);
     }
 

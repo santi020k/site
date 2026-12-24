@@ -1,4 +1,4 @@
-import { composeJsonLd, defineSchema, webPageSchema, webSiteSchema } from "@santi020k/og/schema";
+import { breadcrumbSchema, composeJsonLd, defineSchema, webPageSchema, webSiteSchema } from "@santi020k/og/schema";
 import { defineSite } from "@santi020k/og/site";
 import { packageVersion, type SitePackageSummary, sitePackages } from "./packages.ts";
 
@@ -216,5 +216,11 @@ export function packageStructuredData(pkg: SitePackageSummary) {
       url,
       version: packageVersion,
     }),
+    // The same trail that the page shows above the guide.
+    breadcrumbSchema([
+      { name: "Site", url: `${siteUrl}/` },
+      { name: "Packages", url: `${siteUrl}/packages/` },
+      { name: pkg.name, url },
+    ]),
   );
 }

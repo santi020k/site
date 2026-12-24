@@ -3,6 +3,8 @@ import sitePackage from "../../../../packages/site/package.json" with { type: "j
 export const packageVersion = sitePackage.version;
 
 export interface SitePackageSummary {
+  /** Text for the Open Graph card. It fits two lines of about 40 characters, so the card never cuts it. */
+  cardDescription: string;
   /** Meta description for the package guide page, at most 160 characters. */
   description: string;
   exports: readonly string[];
@@ -18,6 +20,7 @@ export interface SitePackageSummary {
 
 export const sitePackages: readonly SitePackageSummary[] = [
   {
+    cardDescription: "Layouts, metadata helpers and Markdown tables for Astro 7 sites.",
     description:
       "Astro 7 integration, SiteDocument and LegalShell layouts, Markdown table plugin, and llms.txt, robots, and hreflang helpers.",
     exports: [
@@ -40,6 +43,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
     tag: "Astro Shell",
   },
   {
+    cardDescription: "A typed client for ideas, votes and feedback, with an offline mock.",
     description:
       "Typed Observatory feedback client for public ideas, moderated submissions, and votes, with an offline Vite dev mock of the API.",
     exports: [
@@ -57,6 +61,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
     tag: "Feedback",
   },
   {
+    cardDescription: "Audit built pages, preview them locally and run Playwright checks.",
     description:
       "Audit built Astro HTML for metadata, broken links, and sitemap gaps, serve dist with its _headers, and run Playwright contracts.",
     exports: ["auditBuiltSite", "createStaticPreviewServer", "runRouteContract", "parseHeadersFile", "resolveHeaders"],
@@ -69,6 +74,7 @@ export const sitePackages: readonly SitePackageSummary[] = [
     tag: "Verification",
   },
   {
+    cardDescription: "Generate app icons from one favicon, and light and dark README artwork.",
     description:
       "Generate mask icons, maskable icons, and an opaque apple-touch-icon.png from one favicon.svg, plus light and dark README hero SVGs.",
     exports: ["writeIconSet", "deriveIconAssets", "renderReadmeHeroSvg"],

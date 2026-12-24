@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { subset } from "semver";
 import ts from "typescript";
 
 function manifest(directory) {
@@ -55,11 +56,16 @@ export async function checkContract(cwd, name, previous, declarations) {
     "bin",
     "dependencies",
     "optionalDependencies",
-    "peerDependencies",
     "peerDependenciesMeta",
     "sideEffects",
   ]) {
     assert.deepEqual(after[field], before[field], `${name} changed ${field}`);
+  }
+  // A peer range may grow, but it must keep every version the baseline accepted. New peers are breaking.
+  const peers = after.peerDependencies ?? {};
+  assert.deepEqual(Object.keys(peers), Object.keys(before.peerDependencies ?? {}), `${name} changed its peers`);
+  for (const [peer, range] of Object.entries(before.peerDependencies ?? {})) {
+    assert.ok(subset(range, peers[peer]), `${name} narrowed ${peer} from ${range} to ${peers[peer]}`);
   }
   const entries = [];
   for (const [path, entry] of Object.entries(before.exports)) {

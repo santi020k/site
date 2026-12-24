@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://site.santi020k.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/site/main/docs/assets/readme/workspace-dark.svg">
+      <img src="https://raw.githubusercontent.com/santi020k/site/main/docs/assets/readme/workspace-light.svg" alt="Site by santi020k — One Astro shell. Every product site." width="1200">
+    </picture>
+  </a>
+</p>
+
 # @santi020k/site
 
 One npm package for Astro sites. Import the modules you use. Node.js 22.23.4 or newer is required for the build tools.
@@ -6,17 +15,17 @@ One npm package for Astro sites. Import the modules you use. Node.js 22.23.4 or 
 npm install @santi020k/site
 ```
 
-| Import                                                                         | Use                                                      | Extra dependencies                         |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------- | ------------------------------------------ |
-| [@santi020k/site/astro](https://site.santi020k.com/packages/site-astro/)       | Astro integration, layouts, metadata and Markdown tables | Astro 7, Lumen UI 6 and OG 2 for the shell |
-| [@santi020k/site/feedback](https://site.santi020k.com/packages/site-feedback/) | Browser feedback client and a local Vite mock            | None                                       |
-| [@santi020k/site/brand](https://site.santi020k.com/packages/site-brand/)       | SVG icons, README artwork and PNG generation             | `sharp@0.35.6` for PNG output              |
-| [@santi020k/site/verify](https://site.santi020k.com/packages/site-verify/)     | Static audit, preview server and browser checks          | Playwright and axe for browser tests       |
+| Import                                                                         | Use                                                      | Extra dependencies                              |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------- | ----------------------------------------------- |
+| [@santi020k/site/astro](https://site.santi020k.com/packages/site-astro/)       | Astro integration, layouts, metadata and Markdown tables | Astro 7, Lumen UI 6 or 7 and OG 2 for the shell |
+| [@santi020k/site/feedback](https://site.santi020k.com/packages/site-feedback/) | Browser feedback client and a local Vite mock            | None                                            |
+| [@santi020k/site/brand](https://site.santi020k.com/packages/site-brand/)       | SVG icons, README artwork and PNG generation             | `sharp@0.35.6` for PNG output                   |
+| [@santi020k/site/verify](https://site.santi020k.com/packages/site-verify/)     | Static audit, preview server and browser checks          | Playwright and axe for browser tests            |
 
 For an existing Astro 7 project, install the layout dependencies and register the integration in your Astro config.
 
 ```sh
-npm install @santi020k/lumen-astro@6 @santi020k/og@2
+npm install @santi020k/lumen-astro@7 @santi020k/og@2
 ```
 
 ```js

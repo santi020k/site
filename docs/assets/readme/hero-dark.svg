@@ -2,8 +2,7 @@
   <title id="readme-title">Site by santi020k — One Astro shell. Every product site.</title>
   <desc id="readme-description">Astro · Lumen UI · OG · Observatory. The Site layout grid sits inside fine concentric frames around its saffron block.</desc>
   <rect x="1" y="1" width="1198" height="358" rx="22" fill="#0e0e20" stroke="#a7a4ff" stroke-opacity=".24"/>
-  <path d="M778 25V335" stroke="#a7a4ff" stroke-opacity=".16"/>
-  <svg x="48" y="86" width="280" height="72" viewBox="0 0 140 36" aria-hidden="true">
+  <svg x="60" y="64" width="462" height="119" viewBox="0 0 140 36" aria-hidden="true">
     <g transform="translate(-4 -4.4) scale(.8)" fill="#f4f4fc">
       <path id="grid" d="M10 14A3 3 0 0 1 13 11H43A3 3 0 0 1 46 14V19H10ZM10 23H22V45H13A3 3 0 0 1 10 42ZM26 23H46V35H26Z"/>
       <path fill="#f5bc4a" d="M26 39H46V42A3 3 0 0 1 43 45H26Z"/>
@@ -11,12 +10,8 @@
     <text x="46" y="28.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8" fill="#f4f4fc">Site</text>
   </svg>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
-    <text x="48" y="56" font-size="13" font-weight="600" letter-spacing="2" fill="#a7a4ff">ASTRO · LUMEN UI · OG · OBSERVATORY</text>
-    <text x="48" y="184" font-size="21" font-weight="600" fill="#f4f4fc">by santi020k</text>
-    <text x="50" y="225" font-size="27" fill="#f4f4fc">One Astro shell.</text>
-    <text x="50" y="260" font-size="27" fill="#f4f4fc">Every product site.</text>
-    <path d="M50 287H642" stroke="#a7a4ff" stroke-opacity=".3"/>
-    <text x="50" y="320" font-family="ui-monospace,monospace" font-size="13" letter-spacing="1" fill="#a7a4ff">santi020k / site</text>
+    <text x="434" y="158" font-size="25" fill="#a7a4ff" font-weight="550" letter-spacing="-.3">by santi020k</text>
+    <text x="61" y="265" font-size="38" fill="#f4f4fc" font-weight="500" letter-spacing="-.8">One Astro shell. Every product site.</text>
   </g>
   <g transform="translate(989 180)" fill="none" stroke="#a7a4ff" aria-hidden="true">
     <rect x="-89.1" y="-84.2" width="178.2" height="168.3" rx="14.9" stroke-opacity="0.62"/>
