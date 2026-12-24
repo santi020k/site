@@ -8,28 +8,42 @@
 </h1>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@santi020k/site"><img src="https://img.shields.io/npm/v/@santi020k/site?style=flat-square&amp;color=363396" alt="npm version"></a>
+  <a href="https://github.com/santi020k/site/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/santi020k/site/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-363396?style=flat-square" alt="License: MIT"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/workspace-Monorepo-1b1a4b?style=flat-square" alt="Workspace: Monorepo"></a>
 </p>
 
-[`@santi020k/site`](packages/site/README.md) provides a shared Astro shell built on [Lumen UI](https://lumen.santi020k.com) and [OG](https://og.santi020k.com). It handles navigation, bilingual metadata, Observatory feedback, brand exports and Playwright checks. Each site supplies its own artwork, copy, colors and demos.
+[`@santi020k/site`](packages/site/README.md) provides a shared Astro 7 shell built on [Lumen UI](https://lumen.santi020k.com) 7 (or 6) and [OG](https://og.santi020k.com) 2. It handles navigation, bilingual metadata, Observatory feedback, brand exports and Playwright checks. Each site supplies its own artwork, copy, colors and demos.
 
 <p align="center">
   <a href="https://site.santi020k.com">Website</a>
   ·
-  <a href="#packages">Packages</a>
+  <a href="https://site.santi020k.com/quickstart/">Quickstart</a>
+  ·
+  <a href="#packages">Modules</a>
   ·
   <a href="#develop">Development</a>
   ·
-  <a href="docs/road-to-v1.md">Road to v1</a>
+  <a href="docs/road-to-v1.md">Compatibility</a>
+  ·
+  <a href="https://github.com/santi020k/site/releases">Releases</a>
 </p>
 
 ## Packages
 
 Install [`@santi020k/site`](https://www.npmjs.com/package/@santi020k/site) once and import the modules you need.
+The document shell also needs Lumen UI and OG.
 
 ```sh
-npm install @santi020k/site
+npm install @santi020k/site @santi020k/lumen-astro@7 @santi020k/og@2
+```
+
+```js
+// astro.config.mjs
+import { santiSite } from "@santi020k/site/astro";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({ integrations: [santiSite()] });
 ```
 
 | Import                                                       | Responsibility                                             |
@@ -40,7 +54,10 @@ npm install @santi020k/site
 | [`@santi020k/site/brand`](packages/site/docs/brand.md)       | SVG artwork and icon generation                            |
 
 The [quickstart](https://site.santi020k.com/quickstart/) covers Astro setup and optional peers.
-See the [migration guide](packages/site/README.md#moving-from-standalone-packages) for the earlier standalone names.
+
+> [!NOTE]
+> `@santi020k/site-feedback`, `@santi020k/site-brand` and `@santi020k/site-verify` are deprecated on npm. Install
+> `@santi020k/site` and [replace the old imports](packages/site/README.md#moving-from-standalone-packages).
 
 ## Install from source
 

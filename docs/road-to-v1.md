@@ -1,4 +1,4 @@
-# Site 1.0 release review
+# Compatibility in Site 1.x
 
 The compatibility baseline is [Site 1.0.0](https://github.com/santi020k/site/releases/tag/v1.0.0).
 Use the [release workflow](../CONTRIBUTING.md#releasing) to prepare the new version.
