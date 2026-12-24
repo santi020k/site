@@ -2,6 +2,16 @@
 
 The [earlier module histories](https://github.com/santi020k/site/tree/main/docs/history) cover changes through 0.4.0.
 
+## 1.1.0
+
+### Minor Changes
+
+- Use `@santi020k/lumen-astro` 7 with the document shell. Lumen 6 still works, and the layouts, props and stylesheet stay the same. Update every Lumen package together. Lumen 7 adds about 260 small phone flag files to each build, so exclude `_astro/??.generated.*.js` if you precache all of `_astro`. ([#17](https://github.com/santi020k/site/pull/17))
+
+### Patch Changes
+
+- The back-to-top button in `SiteDocument` now floats in the bottom corner. Before, it sat below the footer and left an empty strip there. If you already position `.ui-back-to-top` in your own stylesheet, your rule still wins unless it is inside a CSS layer. ([#17](https://github.com/santi020k/site/pull/17))
+
 ## 1.0.0
 
 ### Major Changes
