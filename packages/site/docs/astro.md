@@ -99,7 +99,8 @@ Slots: `head`, `header`, default (inside `<main>`), `footer`.
 
 The document accepts `head`, `header`, default content and `footer` slots. The skip link moves
 keyboard focus to `#main-content`. The shell respects the reduced motion preference when scrolling.
-Use `--site-width` and `--site-gutter` on your site to adjust the main column.
+Use `--site-width` and `--site-gutter` on your site to adjust the main column. The back-to-top button floats in the
+bottom corner after the reader scrolls 640 pixels. Style `.ui-back-to-top` in your own stylesheet to move it.
 
 `SiteDocument.astro` imports `@santi020k/site/astro/styles/shell.css`, which also styles `LegalShell`. Import that
 stylesheet yourself when using `LegalShell` inside a different layout.
