@@ -107,7 +107,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Inspect the live metadata
-        uses: santi020k/quality/actions/inspect-metadata@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/inspect-metadata@0208a18d1c9c6fb01dcde37236b95e6468c95e11 # v5.2.0
         with:
           urls: https://site.santi020k.com/
           sitemap: true
